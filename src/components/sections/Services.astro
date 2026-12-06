@@ -1,4 +1,4 @@
-﻿---
+---
 import { Image } from "astro:assets";
 import arrow from "../../assets/ui/arrow.svg";
 import Icon from "../ui/Icon.astro";
@@ -21,12 +21,12 @@ const { offsetTop = "0px" } = Astro.props;
       ¿Qué hacemos?
     </span>
 
-    <h2
+    <h1
       class="services__title enter"
       style="--enter-delay:.12s;--enter-duration:.55s;--enter-distance:12px"
     >
       Soluciones digitales que hacen <span class="highlight text-gradient">crecer tu negocio</span>
-    </h2>
+    </h1>
 
     <p
       class="services__subtitle enter"
@@ -62,7 +62,7 @@ const { offsetTop = "0px" } = Astro.props;
                 <Icon name={service.icon} />
               </div>
               <div class="spotlight-card__body">
-                <h3 class="spotlight-card__title">{service.title}</h3>
+                <h2 class="spotlight-card__title">{service.title}</h2>
                 <p class="spotlight-card__desc">{service.description}</p>
               </div>
             </article>
@@ -103,7 +103,7 @@ const { offsetTop = "0px" } = Astro.props;
   }
 
   .services__title {
-    font-size: var(--text-h2);
+    font-size: var(--text-h1);
     font-weight: 600;
     margin: clamp(6px, 1.2vh, 10px) auto clamp(4px, 1vh, 8px);
     max-width: 26ch;

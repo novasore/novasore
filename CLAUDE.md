@@ -29,7 +29,7 @@
 ## Commits
 
 - Autor de los commits: "Novasore" (`git config user.name` local de este repositorio), con el correo ya configurado (`novasoreec@gmail.com`) para que GitHub los vincule a la cuenta.
-- No agregar la línea "Co-Authored-By: Claude" ni otra atribución a Claude en los mensajes de commit ni en los pull requests (desactivado también en `.claude/settings.json`).
+- **Regla para todos los commits y PR:** no agregar "Co-Authored-By: Claude…", "🤖 Generated with Claude Code" ni ninguna otra mención a Claude o a una IA en los mensajes de commit ni en los pull requests. El único autor es el usuario de git configurado (`git config user.name` / `user.email`). También desactivado en `.claude/settings.json` (`attribution` vacío e `includeCoAuthoredBy: false`).
 
 ## Entorno
 

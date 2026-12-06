@@ -1,4 +1,4 @@
-﻿---
+---
 import Icon from "../ui/Icon.astro";
 import { whyUsCards } from "../../data/why-us";
 ---
@@ -7,21 +7,21 @@ import { whyUsCards } from "../../data/why-us";
   <div class="container container--center why__inner">
     <div
       class="section-tag why__tag reveal"
-      style="--reveal-delay:.04s;--reveal-duration:.45s;--reveal-distance:10px"
+      style="--reveal-delay:.04s"
     >
       ¿Por qué nosotros?
     </div>
 
     <h2
       class="why__title reveal"
-      style="--reveal-delay:.12s;--reveal-duration:.55s;--reveal-distance:12px"
+      style="--reveal-delay:.12s"
     >
       Por qué trabajar <span class="highlight text-gradient">con Novasore</span>
     </h2>
 
     <p
       class="why__subtitle reveal"
-      style="--reveal-delay:.2s;--reveal-duration:.45s;--reveal-distance:10px"
+      style="--reveal-delay:.2s"
     >
       Lo que puedes esperar de nosotros desde el primer día.
     </p>
@@ -31,8 +31,6 @@ import { whyUsCards } from "../../data/why-us";
         whyUsCards.map((card, index) => {
           const style = [
             `--reveal-delay:${(0.06 + index * 0.06).toFixed(2)}s`,
-            "--reveal-duration:.45s",
-            "--reveal-distance:12px",
           ].join(";");
 
           return (
@@ -47,6 +45,7 @@ import { whyUsCards } from "../../data/why-us";
         })
       }
     </div>
+
   </div>
 
   <style>

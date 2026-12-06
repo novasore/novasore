@@ -1,14 +1,33 @@
-﻿---
+---
 import { heroContent } from "../../data/hero";
 import { Image } from "astro:assets";
 import bar01 from "../../assets/ui/Bar01.svg";
 import Button from "../ui/Button.astro";
+import { auroraConfig } from "../../scripts/hero-aurora";
 
 const { title, tagline, subtitle, works } = heroContent;
 const [primaryWork, ...secondaryWorks] = works;
+
+// Halo estático (sin WebGL): mismos valores que el del efecto animado
+const { glow } = auroraConfig;
+const pct = (n: number) => `${+(n * 100).toFixed(2)}%`;
+const glowCss = `radial-gradient(ellipse ${pct(glow.rx)} ${pct(glow.ry)} at 50% ${pct(glow.y)}, ${glow.center} 0%, ${glow.stops
+  .map(([pos, a]) => `rgb(27 86 253 / ${a}) ${pct(pos)}`)
+  .join(", ")})`;
+const glowOpacity = glow.opacity;
 ---
 
-<section class="hero">
+<section
+  class="hero"
+  data-hero
+  style={`--hero-glow: ${glowCss}; --hero-glow-opacity: ${glowOpacity}`}
+>
+  <!-- Fondo animado (WebGL), se monta diferido. Decorativo. -->
+  <canvas class="hero__fx" aria-hidden="true" data-hero-fx></canvas>
+  <!-- Cuadrícula que se ilumina alrededor del cursor (solo puntero fino) -->
+  <div class="hero__spot" aria-hidden="true" data-hero-spot>
+    <div class="hero__spot-grid" data-hero-spot-grid></div>
+  </div>
   <div class="container hero__inner">
     <div
       class="pill enter"
@@ -20,36 +39,20 @@ const [primaryWork, ...secondaryWorks] = works;
       </a>
     </div>
 
-    <!-- Es el elemento LCP: entra con animación CSS (sin esperar a JS) -->
-    <h1
-      class="hero__title enter"
-      style="--enter-delay:.16s;--enter-duration:.55s;--enter-distance:14px"
-    >
-      {title}
-    </h1>
+    <!-- Elemento LCP: h1, subtítulo y botones se ven de inmediato (sin animación) -->
+    <h1 class="hero__title">{title}</h1>
 
-    <p
-      class="hero__subtitle enter"
-      style="--enter-delay:.26s;--enter-duration:.45s;--enter-distance:10px"
-    >
-      {subtitle}
-    </p>
+    <p class="hero__subtitle">{subtitle}</p>
 
     <div class="hero__actions">
-      <Button
-        href="/contacto"
-        arrow
-        class="enter"
-        style="--enter-delay:.34s;--enter-duration:.45s;--enter-distance:10px"
-      >
+      <Button href="/contacto" arrow>
         Cotizar proyecto
       </Button>
       <Button
         href="#servicios"
         variant="secondary"
-        class="enter"
+        class="btn-flow"
         data-smooth-anchor
-        style="--enter-delay:.4s;--enter-duration:.45s;--enter-distance:10px"
       >
         Servicios
       </Button>
@@ -87,6 +90,157 @@ const [primaryWork, ...secondaryWorks] = works;
 </section>
 
 <script>
+  /*
+   * Fondo del hero
+   * - Fundido a negro: máscara elíptica (--hero-scrim) que va del badge a
+   *   un poco por debajo del centro de los botones, y luz 35 % más baja
+   *   del titular hacia abajo. Medido solo al cargar y al cambiar el tamaño.
+   * - Aurora (WebGL): se carga después del primer pintado (no afecta el
+   *   LCP). Con movimiento reducido, un solo fotograma. Sin WebGL queda el
+   *   halo estático de CSS.
+   * - Cuadrícula con el cursor: posición con rAF y suavizado, solo con
+   *   transform (sin repintar) y sin lecturas de layout por cuadro. Solo
+   *   con puntero fino y movimiento.
+   */
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+  const fxCanvas = hero?.querySelector<HTMLCanvasElement>("[data-hero-fx]");
+  const spot = hero?.querySelector<HTMLElement>("[data-hero-spot]");
+  const spotGrid = hero?.querySelector<HTMLElement>("[data-hero-spot-grid]");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (hero) {
+    let heroLeft = 0;
+    let heroPageTop = 0;
+
+    const measure = () => {
+      const rect = hero.getBoundingClientRect();
+      heroLeft = rect.left;
+      heroPageTop = rect.top + window.scrollY;
+      const badge = hero.querySelector(".pill")?.getBoundingClientRect();
+      const title = hero.querySelector(".hero__title")?.getBoundingClientRect();
+      const act = hero.querySelector(".hero__actions")?.getBoundingClientRect();
+      if (spotGrid) {
+        // La cuadrícula interior mide lo mismo que el hero (fija respecto a él)
+        spotGrid.style.width = `${rect.width}px`;
+        spotGrid.style.height = `${rect.height}px`;
+      }
+      if (badge && title && act) {
+        // Elipse centrada arriba (15 % del alto), tan ancha como el hero:
+        // los costados se apagan antes que el centro y el borde es curvo.
+        const cy = rect.height * 0.15;
+        const end = act.top + act.height / 2 - rect.top + 24; // bajo el centro de los botones
+        const ry = Math.max(1, end - cy);
+        const start = Math.min(0.9, Math.max(0, (badge.top - rect.top - cy) / ry)); // empieza en el badge
+        const set = (k: string, v: string) => hero.style.setProperty(k, v);
+        set("--scrim-cy", `${cy}px`);
+        set("--scrim-rx", `${rect.width}px`);
+        set("--scrim-ry", `${ry}px`);
+        set("--scrim-s0", start.toFixed(4));
+        set("--hero-scrim-end", `${end}px`);
+        // La parte alta (hasta el badge) queda intacta; se suelta hasta la
+        // mitad del titular, donde ya manda la elipse
+        set("--scrim-top-hold", `${badge.top - rect.top}px`);
+        set("--scrim-top-end", `${title.top + title.height / 2 - rect.top}px`);
+        // Luz más baja desde el titular hacia abajo
+        set("--hero-dim-start", `${title.top - rect.top}px`);
+        set("--hero-dim-end", `${title.top + title.height / 2 - rect.top}px`);
+      }
+    };
+    measure();
+    new ResizeObserver(measure).observe(hero);
+
+    // --- Aurora ---
+    if (fxCanvas) {
+      let destroy: (() => void) | null = null;
+      const load = () => {
+        if (destroy) return;
+        import("../../scripts/hero-aurora").then(({ mountAurora }) => {
+          if (destroy) return;
+          destroy = mountAurora(hero, fxCanvas, { still: reduced.matches });
+        });
+      };
+      const idle = (fn: () => void) =>
+        "requestIdleCallback" in window
+          ? requestIdleCallback(fn, { timeout: 1500 })
+          : setTimeout(fn, 300);
+
+      if (document.readyState === "complete") idle(load);
+      else window.addEventListener("load", () => idle(load), { once: true });
+
+      // Al cambiar "reducir movimiento" se vuelve a montar en el modo correcto
+      reduced.addEventListener("change", () => {
+        destroy?.();
+        destroy = null;
+        load();
+      });
+
+      // Al salir de la página se libera WebGL (no al guardarla en caché)
+      window.addEventListener("pagehide", (e) => {
+        if (!e.persisted && destroy) {
+          destroy();
+          destroy = null;
+        }
+      });
+    }
+
+    // --- Cuadrícula que sigue al cursor ---
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (spot && spotGrid && fine.matches && !reduced.matches) {
+      const RESPONSE = 0.12; // s: retraso elegante, sin rebote
+      const R = 320; // radio del círculo (igual que --spot-r en CSS)
+      let tx = 0;
+      let ty = 0;
+      let x = 0;
+      let y = 0;
+      let raf = 0;
+      let last = 0;
+      let active = false;
+
+      // Solo transform (sin repintar): el círculo va al cursor y la
+      // cuadrícula interior se mueve al revés, así queda fija en el hero.
+      const apply = () => {
+        spot.style.transform = `translate3d(${(x - R).toFixed(1)}px, ${(y - R).toFixed(1)}px, 0)`;
+        spotGrid.style.transform = `translate3d(${(R - x).toFixed(1)}px, ${(R - y).toFixed(1)}px, 0)`;
+      };
+      const tick = (now: number) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const k = 1 - Math.exp(-dt / RESPONSE);
+        x += (tx - x) * k;
+        y += (ty - y) * k;
+        apply();
+        raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(tick) : 0;
+      };
+
+      hero.addEventListener(
+        "pointermove",
+        (e) => {
+          if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+          tx = e.clientX - heroLeft;
+          ty = e.clientY + window.scrollY - heroPageTop;
+          if (!active) {
+            // Aparece en el puntero, sin "volar" desde otro punto
+            active = true;
+            x = tx;
+            y = ty;
+            apply();
+            hero.classList.add("hero--spot");
+          }
+          if (!raf) {
+            last = performance.now();
+            raf = requestAnimationFrame(tick);
+          }
+        },
+        { passive: true },
+      );
+      hero.addEventListener("pointerleave", () => {
+        active = false;
+        hero.classList.remove("hero--spot"); // se desvanece en 400 ms (CSS)
+      });
+      window.addEventListener("resize", measure, { passive: true });
+    }
+  }
+
   const setupAutoCarousels = () => {
     // Mobile check removed to allow animation on all devices
 
@@ -113,10 +267,22 @@ const [primaryWork, ...secondaryWorks] = works;
         let itemWidths = originals.map(
           (node) => node.getBoundingClientRect().width + gap,
         );
+        // Ancho de cada tarjeta (con separación) en caché: el bucle por
+        // cuadro no lee el layout. Se actualiza en ensureCoverage/resize.
+        const widthOf = new WeakMap<Element, number>();
+        const cacheWidths = () => {
+          for (const node of Array.from(track.children)) {
+            widthOf.set(node, node.getBoundingClientRect().width + gap);
+          }
+        };
 
         const ensureCoverage = () => {
           gap = parseFloat(getComputedStyle(track).gap || "0") || 0;
-          const required = carousel.clientWidth * 2;
+          // La tira rota (pasa la primera imagen al final), así que basta con
+          // cubrir la pantalla más una imagen: con 6 proyectos no se duplica
+          // ninguna salvo en pantallas muy anchas.
+          const required =
+            carousel.clientWidth + Math.max(0, ...itemWidths);
           let total = 0;
 
           // Re-calculate current total width
@@ -130,6 +296,7 @@ const [primaryWork, ...secondaryWorks] = works;
           while (total < required && guard++ < 12) {
             originals.forEach((node) => {
               const clone = node.cloneNode(true) as HTMLElement;
+              clone.setAttribute("aria-hidden", "true");
               track.appendChild(clone);
               // Optimistically add width to total to avoid reading DOM again immediately
               total += node.getBoundingClientRect().width + gap;
@@ -139,6 +306,7 @@ const [primaryWork, ...secondaryWorks] = works;
 
         // Initial coverage check
         ensureCoverage();
+        cacheWidths();
 
         // Debounced resize handler
         let resizeTimeout: ReturnType<typeof setTimeout>;
@@ -146,6 +314,7 @@ const [primaryWork, ...secondaryWorks] = works;
           clearTimeout(resizeTimeout);
           resizeTimeout = setTimeout(() => {
             ensureCoverage();
+            cacheWidths();
           }, 100);
         };
         window.addEventListener("resize", resizeHandler, { passive: true });
@@ -153,7 +322,14 @@ const [primaryWork, ...secondaryWorks] = works;
         // Ensure images are loaded before final measurement
         track.querySelectorAll("img").forEach((img) => {
           if (img.complete) return;
-          img.addEventListener("load", () => ensureCoverage(), { once: true });
+          img.addEventListener(
+            "load",
+            () => {
+              ensureCoverage();
+              cacheWidths();
+            },
+            { once: true },
+          );
         });
 
         let inView = true;
@@ -191,14 +367,12 @@ const [primaryWork, ...secondaryWorks] = works;
 
           // For left-to-right scrolling visually, we decrement offset (move left)
           // and move first element to end when it goes off screen
-          let first = track.firstElementChild as HTMLElement;
+          const first = track.firstElementChild;
           if (first) {
-            if (Math.abs(offset) > 200) {
-              const width = first.getBoundingClientRect().width + gap;
-              if (Math.abs(offset) >= width) {
-                track.appendChild(first);
-                offset += width;
-              }
+            const width = widthOf.get(first) ?? 0;
+            if (width && -offset >= width) {
+              track.appendChild(first);
+              offset += width;
             }
           }
 
@@ -320,17 +494,187 @@ const [primaryWork, ...secondaryWorks] = works;
     overflow: hidden;
   }
 
+  /* ---------- Fondo ----------
+     Capas (de atrás hacia adelante):
+     1. ::before — halo azul estático (--hero-glow, mismos valores que el
+        efecto). Respaldo sin WebGL y lo que se ve mientras carga.
+     2. canvas  — aurora animada (WebGL), hasta donde termina el fundido.
+     3. ::after — cuadrícula casi invisible (~0.04).
+     4. .hero__spot — la cuadrícula se ilumina en azul alrededor del cursor.
+     Todas usan la misma máscara de fundido a negro (--hero-scrim). */
+
+  /* Fundido a negro: máscara elíptica centrada arriba (no lineal), así la
+     luz se apaga antes en los costados y el límite es curvo y difuso.
+     Curva con easing (opacidad del negro 0 → .04 → .12 → .25 → .42 → .6
+     → .8 → .93 → 1; la máscara es su inverso) desde el badge (--scrim-s0)
+     hasta un poco por debajo del centro de los botones (100 %). Las
+     medidas las pone el script; los valores por defecto son aproximados. */
+  .hero {
+    --s: var(--scrim-s0, 0.15);
+    --k: calc(1 - var(--s));
+    --hero-scrim: radial-gradient(
+      ellipse var(--scrim-rx, 100%) var(--scrim-ry, 45%) at 50% var(--scrim-cy, 15%),
+      #000 calc(var(--s) * 100%),
+      rgb(0 0 0 / 0.96) calc((var(--s) + var(--k) * 0.15) * 100%),
+      rgb(0 0 0 / 0.88) calc((var(--s) + var(--k) * 0.3) * 100%),
+      rgb(0 0 0 / 0.75) calc((var(--s) + var(--k) * 0.45) * 100%),
+      rgb(0 0 0 / 0.58) calc((var(--s) + var(--k) * 0.6) * 100%),
+      rgb(0 0 0 / 0.4) calc((var(--s) + var(--k) * 0.72) * 100%),
+      rgb(0 0 0 / 0.2) calc((var(--s) + var(--k) * 0.84) * 100%),
+      rgb(0 0 0 / 0.07) calc((var(--s) + var(--k) * 0.93) * 100%),
+      transparent 100%
+    );
+    /* Capa superior de la máscara: deja la parte alta igual que antes
+       (también en las esquinas). Se une a la elipse (mask-composite: add). */
+    --hero-scrim-top: linear-gradient(
+      to bottom,
+      #000 var(--scrim-top-hold, 20%),
+      rgb(0 0 0 / 0.75) calc(var(--scrim-top-hold, 20%) + (var(--scrim-top-end, 32%) - var(--scrim-top-hold, 20%)) * 0.35),
+      rgb(0 0 0 / 0.35) calc(var(--scrim-top-hold, 20%) + (var(--scrim-top-end, 32%) - var(--scrim-top-hold, 20%)) * 0.7),
+      transparent var(--scrim-top-end, 32%)
+    );
+    /* Luz 35 % más baja del titular hacia abajo (mismo valor que el shader) */
+    --hero-dim: linear-gradient(
+      to bottom,
+      #000 var(--hero-dim-start, 25%),
+      rgb(0 0 0 / 0.65) var(--hero-dim-end, 32%)
+    );
+  }
+
   .hero::before {
     content: "";
     position: absolute;
     inset: 0;
-    background:
-      url("../../assets/backgrounds/Vectorbg.svg") center center / cover,
-      url("../../assets/backgrounds/bg-hero.svg") no-repeat center top / 1600px auto;
-    opacity: 0.95;
+    z-index: -2;
     pointer-events: none;
+    background: var(--hero-glow);
+    opacity: var(--hero-glow-opacity, 0.6);
+    /* atenuación ∩ (elipse ∪ parte alta) */
+    -webkit-mask-image: var(--hero-dim), var(--hero-scrim), var(--hero-scrim-top);
+    -webkit-mask-composite: source-in, source-over;
+    mask-image: var(--hero-dim), var(--hero-scrim), var(--hero-scrim-top);
+    mask-composite: intersect, add;
+  }
+
+  .hero__fx {
+    -webkit-mask-image: var(--hero-scrim), var(--hero-scrim-top);
+    -webkit-mask-composite: source-over;
+    mask-image: var(--hero-scrim), var(--hero-scrim-top);
+    mask-composite: add;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -2; /* sobre el halo estático, bajo la cuadrícula */
+    width: 100%;
+    height: 0; /* lo pone el script */
+    display: block;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .hero--fx .hero__fx {
+    opacity: 1;
+  }
+
+  /* Cuadrícula base: las líneas del SVG ya van al 30 %; 0.14 ≈ 0.04 */
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
     z-index: -1;
-    will-change: opacity;
+    pointer-events: none;
+    background: url("../../assets/backgrounds/Vectorbg.svg") center top / cover;
+    opacity: 0.14;
+    -webkit-mask-image: var(--hero-scrim), var(--hero-scrim-top);
+    -webkit-mask-composite: source-over;
+    mask-image: var(--hero-scrim), var(--hero-scrim-top);
+    mask-composite: add;
+  }
+
+  /* Cuadrícula iluminada con el cursor: un círculo suave (máscara fija)
+     que se mueve con transform; dentro, la cuadrícula en azul de marca,
+     del tamaño del hero y desplazada al revés para quedar fija. Sus
+     máscaras (líneas de Vectorbg-mask.svg × fundido antes de los botones)
+     se pintan una sola vez: moverla no repinta. */
+  .hero__spot {
+    --spot-r: 320px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: calc(var(--spot-r) * 2);
+    height: calc(var(--spot-r) * 2);
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+    will-change: transform, opacity;
+    -webkit-mask-image: radial-gradient(
+      closest-side,
+      #000 0%,
+      rgb(0 0 0 / 0.6) 45%,
+      transparent 100%
+    );
+    mask-image: radial-gradient(
+      closest-side,
+      #000 0%,
+      rgb(0 0 0 / 0.6) 45%,
+      transparent 100%
+    );
+  }
+
+  .hero__spot-grid {
+    --spot-fade: var(--hero-scrim);
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: #1b56fd;
+    will-change: transform;
+    /* líneas ∩ (elipse ∪ parte alta) */
+    -webkit-mask-image: url("../../assets/backgrounds/Vectorbg-mask.svg"), var(--spot-fade), var(--hero-scrim-top);
+    -webkit-mask-size: cover, 100% 100%, 100% 100%;
+    -webkit-mask-position: center top, 0 0, 0 0;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-composite: source-in, source-over;
+    mask-image: url("../../assets/backgrounds/Vectorbg-mask.svg"), var(--spot-fade), var(--hero-scrim-top);
+    mask-size: cover, 100% 100%, 100% 100%;
+    mask-position: center top, 0 0, 0 0;
+    mask-repeat: no-repeat;
+    mask-composite: intersect, add;
+  }
+
+  /* Líneas a ~0.3 dentro del círculo */
+  .hero--spot .hero__spot {
+    opacity: 0.32;
+  }
+
+  /* Móvil y movimiento reducido: sin seguimiento del cursor */
+  @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .hero__spot {
+      display: none;
+    }
+  }
+
+  /* Velo oscuro detrás del texto: el titular siempre manda */
+  .hero__inner {
+    position: relative;
+  }
+
+  /* Centrado en el titular y sin llegar a la zona del fundido, para que
+     no se sumen dos transiciones. */
+  .hero__inner::before {
+    content: "";
+    position: absolute;
+    inset: -10% -6%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse 50% 30% at 50% 36%,
+      rgb(0 0 0 / 0.3),
+      rgb(0 0 0 / 0.12) 60%,
+      transparent
+    );
   }
 
   .hero__inner {

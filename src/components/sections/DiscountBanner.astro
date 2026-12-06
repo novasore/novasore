@@ -1,11 +1,32 @@
 ---
+/**
+ * Cintas de la promoción. Desactivado salvo que reciba una `endDate` futura
+ * (AAAA-MM-DD). Como el sitio es estático, además de comprobarla al compilar
+ * la comprueba el navegador (script de Ribbon): se oculta sola al vencer.
+ */
 import Ribbon from "../ui/Ribbon.astro";
+import { isPromoActive, promoEnd } from "../../config/site";
+
+interface Props {
+  endDate?: string;
+}
+
+const { endDate } = Astro.props;
+const active = isPromoActive(endDate);
 ---
 
-<section class="discount-banner">
-  <Ribbon class="ribbon--top" />
-  <Ribbon class="ribbon--bottom" reverse />
-</section>
+{
+  active && endDate && (
+    <section
+      class="discount-banner"
+      id="discount-banner"
+      data-promo-end={promoEnd(endDate).toISOString()}
+    >
+      <Ribbon class="ribbon--top" />
+      <Ribbon class="ribbon--bottom" reverse />
+    </section>
+  )
+}
 
 <style>
   .discount-banner {
