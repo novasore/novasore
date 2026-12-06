@@ -1,12 +1,14 @@
-﻿// @ts-check
+// @ts-check
 import { defineConfig } from 'astro/config';
 
 import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  // Dominio canónico del sitio (puedes cambiar a www si prefieres)
-  site: 'https://Inovasore.com',
+  // Única fuente de la URL del sitio: canonical, og:url, sitemap, robots.txt
+  // y JSON-LD salen de aquí.
+  // TODO: confirmar dominio final (por ahora, la URL activa en Vercel).
+  site: 'https://inovasore.vercel.app',
 
   build: {
     // CSS en archivos con hash en /_astro/ (caché larga, ver vercel.json);
