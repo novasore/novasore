@@ -4,6 +4,7 @@ import imgPitagoras from '../assets/works/pitagoras-preuniversitario.webp';
 import imgIphone from '../assets/works/automatizacion-ambato.webp';
 import imgIducation from '../assets/works/iducation.webp';
 import imgEmnens from '../assets/works/diseño-grafico-ambato.webp';
+import imgSore from '../assets/works/sore-sistema-facturacion.webp';
 
 export interface Project {
   title: string;
@@ -26,6 +27,16 @@ export interface Project {
  * Imágenes: exportar a 2880×1620 px (16:9), WebP calidad ~80.
  */
 export const projects: readonly Project[] = [
+  {
+    title: 'Sore',
+    category: 'Sistema de facturación',
+    description:
+      'Plataforma para emitir comprobantes electrónicos y llevar clientes, productos y ventas desde un solo panel, pensada para la gestión diaria de pequeños negocios.',
+    chips: ['Aplicación web', 'Facturación electrónica', 'Panel de ventas'],
+    image: imgSore,
+    imageAlt: 'Página de inicio de Sore, sistema de facturación, con su logotipo en 3D y el panel de facturación',
+    href: '/portafolio',
+  },
   {
     title: 'Genius Video',
     category: 'Landing page',
