@@ -323,6 +323,14 @@ body {
     opacity: 0.55;
   }
 
+  /* Con JS (scripts/flow-border.ts) el ángulo lo anima la Web Animations
+     API a velocidad lineal constante sobre el contorno; la animación CSS
+     de arriba queda solo como respaldo. */
+  .btn-flow.is-flow-js::before,
+  .btn-flow.is-flow-js::after {
+    animation: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .btn-flow::before,
     .btn-flow::after {
