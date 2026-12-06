@@ -39,6 +39,14 @@ const repeats = Array.from({ length: 12 });
   </div>
 </div>
 
+<script>
+  // El sitio es estático: si la promoción vence después del último build,
+  // el contenedor (con data-promo-end) se quita al cargar la página.
+  for (const el of document.querySelectorAll<HTMLElement>("[data-promo-end]")) {
+    if (new Date(el.dataset.promoEnd!) <= new Date()) el.remove();
+  }
+</script>
+
 <style>
   .ribbon {
     position: absolute;

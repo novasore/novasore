@@ -5,6 +5,10 @@ export interface Faq {
   link?: { text: string; href: string };
 }
 
+/**
+ * Las 6 preguntas del inicio. El JSON-LD FAQPage de index.astro se genera
+ * a partir de esta lista, así que siempre coinciden.
+ */
 export const faqs: readonly Faq[] = [
   {
     question: '¿Qué servicios ofrece Novasore?',
@@ -17,9 +21,10 @@ export const faqs: readonly Faq[] = [
       'Depende del tipo de proyecto. Un sitio web institucional puede tardar entre 3 y 5 semanas, mientras que una tienda en línea o un sistema a medida puede requerir entre 6 y 10 semanas. Todo se planifica según tus necesidades y objetivos.',
   },
   {
-    question: '¿Puedo solicitar cambios o revisiones durante el proceso?',
+    question: '¿Cuánto cuesta y cómo pido una cotización?',
     answer:
-      'Por supuesto. En Novasore trabajamos con un flujo flexible donde puedes revisar avances y solicitar ajustes en cada etapa del diseño y desarrollo, asegurando un resultado final que cumpla tus expectativas.',
+      'El precio depende del alcance: número de páginas, funciones e integraciones. Cuéntanos tu proyecto en el formulario de contacto o por WhatsApp y te enviamos una cotización detallada.',
+    link: { text: 'formulario de contacto', href: '/#contacto' },
   },
   {
     question: '¿Incluyen servicios de hosting o dominio?',
@@ -27,34 +32,13 @@ export const faqs: readonly Faq[] = [
       'Sí, podemos ayudarte con la contratación, configuración e integración del hosting y dominio de tu sitio. También ofrecemos recomendaciones según tu presupuesto y el nivel de tráfico que esperes recibir.',
   },
   {
-    question: '¿Ofrecen soporte continuo después del lanzamiento del sitio web?',
+    question: '¿Ofrecen soporte después del lanzamiento?',
     answer:
-      'Sí. Contamos con planes de mantenimiento y soporte para garantizar que tu sitio se mantenga actualizado, seguro y con el mejor rendimiento a largo plazo.',
-  },
-  {
-    question: '¿El diseño se adapta a celulares y tablets?',
-    answer:
-      'Sí, todos nuestros proyectos son 100 % responsivos. Esto significa que tu sitio se verá y funcionará perfectamente en cualquier dispositivo, ya sea computadora, tablet o celular.',
-  },
-  {
-    question: '¿Ofrecen posicionamiento SEO?',
-    answer:
-      'Sí. Optimizamos la estructura y el contenido de tu sitio para que aparezca en Google, y configuramos tu perfil de Google Business Profile para que te encuentren en búsquedas locales.',
+      'Sí. Contamos con planes de mantenimiento y soporte para que tu sitio se mantenga actualizado, seguro y con buen rendimiento a largo plazo.',
   },
   {
     question: '¿Qué necesito para empezar un proyecto con Novasore?',
     answer:
       'Solo necesitas tener clara la idea general de tu proyecto. Nosotros te guiamos paso a paso: desde la definición de objetivos y contenido hasta el diseño visual, desarrollo y publicación.',
-  },
-  {
-    question: '¿Puedo ver ejemplos de trabajos anteriores?',
-    answer:
-      'Sí. Revisa la sección Proyectos de esta página. Si quieres ver casos parecidos al tuyo, escríbenos y te mostramos más.',
-    link: { text: 'sección Proyectos', href: '/#proyectos' },
-  },
-  {
-    question: '¿Qué hace diferente a Novasore?',
-    answer:
-      'No solo hacemos sitios bonitos: construimos herramientas que trabajan por tu negocio, desde páginas que convierten visitas en clientes hasta chatbots y automatizaciones que te ahorran tiempo. Y trabajas directamente con quien desarrolla tu proyecto.',
   },
 ];

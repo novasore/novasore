@@ -1,9 +1,18 @@
 ---
 import Icon from "../ui/Icon.astro";
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import logoLight from "../../assets/logotipo-novasore-claro.png";
+import logoLightNoTagline from "../../assets/logotipo-novasore-claro-sin-lema.png";
 import { studioServices } from "../../data/services";
 import { site } from "../../config/site";
+
+// Móvil (< 480px): logotipo sin el lema "Evolución Tecnológica", que a ese
+// tamaño no se lee. Misma proporción, así el header no cambia de alto.
+const logoMobile = await getImage({
+  src: logoLightNoTagline,
+  height: 40,
+  densities: [1, 2],
+});
 
 const links = [
   { href: "/", label: "Inicio" },
@@ -17,13 +26,16 @@ const links = [
 <header class="header" data-header>
   <div class="container header__inner">
     <a href="/" class="logo tap" aria-label={`${site.name}, volver al inicio`}>
-      <Image
-        src={logoLight}
-        alt=""
-        height={40}
-        densities={[1, 2]}
-        loading="eager"
-      />
+      <picture>
+        <source media="(max-width: 479px)" srcset={logoMobile.srcSet.attribute} />
+        <Image
+          src={logoLight}
+          alt=""
+          height={40}
+          densities={[1, 2]}
+          loading="eager"
+        />
+      </picture>
     </a>
 
     <button
@@ -70,7 +82,7 @@ const links = [
                         <a href={service.menu.href} class="dropdown__item">
                           <Icon name={service.menu.icon} class="dropdown__icon" />
                           <div class="dropdown__content">
-                            <h3 class="dropdown__title">{service.title}</h3>
+                            <span class="dropdown__title">{service.title}</span>
                             <p class="dropdown__description">
                               {service.menu.description}
                             </p>
@@ -89,10 +101,10 @@ const links = [
           ))
         }
       </ul>
-      <a href="/contacto" class="btn-contact btn-contact--mobile tap">Contactos</a>
     </nav>
 
-    <a href="/contacto" class="btn-contact btn-contact--desktop tap">Contactos</a>
+    <!-- Un solo botón: en móvil queda en la barra, junto al menú -->
+    <a href="/#contacto" class="btn-contact tap">Contacto</a>
   </div>
   <div class="header__backdrop" aria-hidden="true"></div>
 </header>
@@ -294,6 +306,7 @@ const links = [
   }
 
   .dropdown__title {
+    display: block;
     font-size: var(--text-body);
     font-weight: 600;
     margin: 0 0 4px 0;
@@ -333,10 +346,6 @@ const links = [
   }
 
   .header__backdrop {
-    display: none;
-  }
-
-  .btn-contact--mobile {
     display: none;
   }
 
@@ -559,19 +568,34 @@ const links = [
       background: rgb(27 86 253 / 10%);
     }
 
-    .btn-contact--desktop {
-      display: none;
+    /* Botón Contacto en la barra, entre el logo y el menú */
+    .btn-contact {
+      order: 2;
+      margin-left: auto;
+      padding: 8px 18px;
     }
 
-    .btn-contact--mobile {
-      display: block;
-      width: 100%;
-      text-align: center;
-      margin-top: 16px;
+    .header__toggle {
+      order: 3;
     }
 
     .logo :global(img) {
       height: 36px;
+    }
+  }
+
+  /* Móviles angostos: logo, Contacto y menú caben en una línea */
+  @media (max-width: 374px) {
+    .header__inner {
+      gap: 10px;
+    }
+
+    .btn-contact {
+      padding: 8px 14px;
+    }
+
+    .logo :global(img) {
+      height: 30px;
     }
   }
 

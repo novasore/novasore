@@ -1,4 +1,4 @@
-﻿---
+---
 import Layout from "../layouts/Layout.astro";
 import Hero from "../components/sections/Hero.astro";
 import Mission from "../components/sections/Mission.astro";
@@ -10,7 +10,10 @@ import Projects from "../components/sections/Projects.astro";
 import CTA from "../components/sections/CTA.astro";
 import DiscountBanner from "../components/sections/DiscountBanner.astro";
 import FAQ from "../components/sections/FAQ.astro";
+import Testimonials from "../components/sections/Testimonials.astro";
+import ContactSection from "../components/sections/ContactSection.astro";
 import { faqs } from "../data/faqs";
+import { site } from "../config/site";
 
 // FAQ Schema para AEO (Answer Engine Optimization)
 const faqSchema = JSON.stringify({
@@ -32,7 +35,7 @@ const faqSchema = JSON.stringify({
   description="Estudio de desarrollo web en Ambato: creamos páginas web, tiendas en línea, aplicaciones y chatbots a la medida de tu negocio, pensados para crecer."
   ogTitle="Diseño, desarrollo web y automatización en Ambato | Novasore"
   ogDescription="Estudio de desarrollo web en Ambato: creamos páginas web, tiendas en línea, aplicaciones y chatbots a la medida de tu negocio, pensados para crecer."
-  ogImage="/Web-Novasore.webp"
+  ogImage="/Web-Novasore.jpg"
 >
   <Hero />
   <Mission />
@@ -44,9 +47,11 @@ const faqSchema = JSON.stringify({
   <Process />
   <Projects />
   <CTA />
-  <DiscountBanner />
+  <DiscountBanner endDate={site.promo.endDate} />
   <WhyUs />
+  <Testimonials />
   <FAQ />
+  <ContactSection />
 
   <!-- FAQ Schema para AEO (Answer Engine Optimization) -->
   <script type="application/ld+json" set:html={faqSchema} />

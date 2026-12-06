@@ -107,14 +107,19 @@ const {
     translate: 3px 0;
   }
 
-  /* Secundario: oscuro muy sutil y borde fino de acento */
+  /* Secundario: oscuro muy sutil y borde fino de acento. Borde y fondo
+     salen de variables para que efectos como .btn-flow (global.css) los
+     cambien sin pelear con la especificidad. */
   .ui-btn--secondary {
-    background-color: rgba(27, 86, 253, 0.06);
-    border-color: var(--color-primary);
+    background-color: var(--btn-bg, rgba(27, 86, 253, 0.06));
+    border-color: var(--btn-border, var(--color-primary));
+    color: var(--btn-color, #fff);
   }
 
-  .ui-btn--secondary:hover {
-    background-color: rgba(27, 86, 253, 0.2);
+  .ui-btn--secondary:hover,
+  .ui-btn--secondary:focus-visible {
+    background-color: var(--btn-bg-hover, rgba(27, 86, 253, 0.2));
+    color: #fff;
   }
 
   @media (prefers-reduced-motion: reduce) {

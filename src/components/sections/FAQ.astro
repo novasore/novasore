@@ -7,21 +7,21 @@ import { faqs } from "../../data/faqs";
   <div class="container container--center faq__inner">
     <span
       class="section-tag faq__tag reveal"
-      style="--reveal-delay:.04s;--reveal-duration:.45s;--reveal-distance:10px;border:1px solid #1B56FD !important"
+      style="--reveal-delay:.04s;border:1px solid #1B56FD !important"
     >
       Preguntas frecuentes
     </span>
 
     <h2
       class="faq__title reveal"
-      style="--reveal-delay:.12s;--reveal-duration:.55s;--reveal-distance:12px"
+      style="--reveal-delay:.12s"
     >
       Resolvemos tus <span class="highlight text-gradient">dudas antes de empezar</span>
     </h2>
 
     <p
       class="faq__subtitle reveal"
-      style="--reveal-delay:.2s;--reveal-duration:.45s;--reveal-distance:10px"
+      style="--reveal-delay:.2s"
     >
       Respuestas claras sobre nuestros servicios, procesos y soporte para que
       tomes decisiones con confianza.
@@ -33,7 +33,7 @@ import { faqs } from "../../data/faqs";
           <details
             class="faq__item reveal"
             name="faq"
-            style={`--reveal-delay:${(0.16 + index * 0.06).toFixed(2)}s;--reveal-duration:.45s;--reveal-distance:12px`}
+            style={`--reveal-delay:${(0.16 + index * 0.06).toFixed(2)}s`}
           >
             <summary class="faq__question">
               <span>{item.question}</span>

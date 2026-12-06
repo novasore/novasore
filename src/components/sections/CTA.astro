@@ -6,17 +6,13 @@ import { whatsappUrl } from "../../config/site";
 <section class="cta" id="cta">
   <div class="cta__bg" aria-hidden="true"></div>
   <div class="cta__watermark-wrapper" aria-hidden="true">
-    <div class="cta__watermark-track" id="watermarkTrack">
-      <span class="cta__watermark-text">NOVASORE</span>
-      <span class="cta__watermark-text">NOVASORE</span>
-      <span class="cta__watermark-text">NOVASORE</span>
-      <span class="cta__watermark-text">NOVASORE</span>
-    </div>
+    <!-- Marca de agua decorativa, una sola vez y sin movimiento -->
+    <span class="cta__watermark-text">NOVASORE</span>
   </div>
   <div class="container cta__inner">
     <h2
       class="cta__title reveal"
-      style="--reveal-delay:.1s;--reveal-duration:.55s;--reveal-distance:14px"
+      style="--reveal-delay:.1s"
     >
       ¿Tienes una idea para tu negocio?<br />
       Nosotros la diseñamos, la programamos<br />
@@ -25,56 +21,13 @@ import { whatsappUrl } from "../../config/site";
     <a
       href={whatsappUrl()}
       class="cta__btn tap reveal"
-      style="--reveal-delay:.18s;--reveal-duration:.45s;--reveal-distance:10px"
+      style="--reveal-delay:.18s"
     >
       Cotizar mi proyecto
       <Icon name="chevron_right" />
     </a>
   </div>
 </section>
-
-<script>
-  const trackEl = document.getElementById("watermarkTrack");
-  if (trackEl) {
-    const track: HTMLElement = trackEl;
-    const speed = 40; // pixels per second
-    let offset = 0;
-    let animationId: number;
-
-    // Clone children for seamless loop
-    const children = Array.from(track.children);
-    children.forEach((child) => {
-      const clone = child.cloneNode(true);
-      track.appendChild(clone);
-    });
-
-    function animate() {
-      offset += speed / 60; // 60fps
-
-      const firstChild = track.firstElementChild as HTMLElement;
-      if (firstChild) {
-        const childWidth = firstChild.offsetWidth;
-        const gap = 40; // same as CSS gap
-        const totalWidth = childWidth + gap;
-
-        if (offset >= totalWidth) {
-          offset -= totalWidth;
-        }
-
-        track.style.transform = `translateX(-${offset}px)`;
-      }
-
-      animationId = requestAnimationFrame(animate);
-    }
-
-    animate();
-
-    // Cleanup on navigation
-    document.addEventListener("astro:before-swap", () => {
-      cancelAnimationFrame(animationId);
-    });
-  }
-</script>
 
 <style>
   .cta {
@@ -102,19 +55,16 @@ import { whatsappUrl } from "../../config/site";
     top: -80px;
     left: 0;
     width: 100%;
+    display: flex;
+    justify-content: center;
     overflow: hidden;
     z-index: 0;
     pointer-events: none;
   }
 
-  .cta__watermark-track {
-    display: flex;
-    gap: 40px;
-    will-change: transform;
-  }
-
   .cta__watermark-text {
-    font-size: clamp(8rem, 18vw, 30rem);
+    /* Cabe completa a lo ancho (una sola palabra, sin cortes) */
+    font-size: clamp(4rem, 15vw, 24rem);
     font-weight: 700;
     letter-spacing: 0.08em;
     color: rgba(139, 124, 247, 0.18);

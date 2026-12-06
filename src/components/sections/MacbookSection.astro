@@ -2,13 +2,17 @@
 import { Image } from "astro:assets";
 import macbook from "../../assets/macbook.webp";
 import Ribbon from "../ui/Ribbon.astro";
+import { isPromoActive, promoEnd, site } from "../../config/site";
+
+const { endDate } = site.promo;
+const promoActive = isPromoActive(endDate);
 ---
 
 <section class="macbook-section">
     <div class="macbook-container">
         <Image
             src={macbook}
-            alt="Macbook displaying website"
+            alt="Portátil mostrando un sitio web diseñado por Novasore"
             class="macbook-img"
             widths={[400, 800, 1213]}
             sizes="(max-width: 1000px) 80vw, 800px"
@@ -16,10 +20,17 @@ import Ribbon from "../ui/Ribbon.astro";
         />
     </div>
 
-    <div class="ribbons-wrapper">
-        <Ribbon class="ribbon--top" />
-        <Ribbon class="ribbon--bottom" reverse />
-    </div>
+    {
+        promoActive && (
+            <div
+                class="ribbons-wrapper"
+                data-promo-end={promoEnd(endDate).toISOString()}
+            >
+                <Ribbon class="ribbon--top" />
+                <Ribbon class="ribbon--bottom" reverse />
+            </div>
+        )
+    }
 </section>
 
 <style>

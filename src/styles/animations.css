@@ -23,30 +23,44 @@
   }
 }
 
-/* .reveal — el resto del sitio: EXACTAMENTE la misma animación que .enter
-   (mismos keyframes, curva y escalonado con --reveal-delay/-duration/
-   -distance), pero arranca cuando el elemento entra en pantalla.
-   El disparo lo hace un IntersectionObserver mínimo en Layout.astro que
-   solo añade .is-in. Sin JS (o sin soporte) el contenido se ve normal:
-   la clase .js-reveal de <html> solo la pone ese script. */
+/* .reveal — el resto del sitio: entrada sutil al aparecer en pantalla.
+   - Sin JS el contenido se ve normal: la clase .js-reveal de <html> solo
+     la pone el script del <head> (Layout.astro).
+   - Nunca queda invisible: antes de entrar está al 60% de opacidad y
+     14px más abajo; al entrar sube a 1 en .4s (con --reveal-delay).
+   - El disparo (.is-in) lo hace un IntersectionObserver en Layout.astro. */
 .js-reveal .reveal:not(.is-in) {
-  opacity: 0;
+  opacity: .6;
+  translate: 0 14px;
 }
 
-.reveal.is-in {
-  --enter-distance: var(--reveal-distance, 12px);
-  animation: enter var(--reveal-duration, .5s)
-    cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0s) both;
+/* Con `animation` (no `transition`) para no pisar las transiciones de
+   hover que algunas tarjetas declaran en el mismo elemento. */
+.js-reveal .reveal.is-in {
+  animation: reveal .4s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0s) both;
+}
+
+@keyframes reveal {
+  from {
+    opacity: .6;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .enter,
-  .reveal.is-in {
+  .enter {
     animation: none;
   }
 
-  .js-reveal .reveal:not(.is-in) {
+  .js-reveal .reveal:not(.is-in),
+  .js-reveal .reveal.is-in {
     opacity: 1;
+    translate: none;
+    animation: none;
   }
 }
 
