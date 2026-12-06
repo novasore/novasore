@@ -227,7 +227,10 @@ body {
    Un destello de luz azul recorre el borde del botón sin parar. Solo CSS.
    - El borde es un conic-gradient que gira (--flow-angle) y se recorta a
      un anillo de 1.5px con máscara: el interior queda transparente.
-   - ::after es el halo: el mismo destello, desenfocado y muy tenue.
+   - ::after es el halo: el mismo destello, desenfocado y tenue, que se
+     apaga con un desvanecido elíptico (sin media luna ni borde).
+   - .btn-flow__inner (span que agrega Button.astro) es la luz interior:
+     el mismo destello desenfocado dentro del botón, recortado a su forma.
    - En reposo da una vuelta cada 3.5s. En hover/focus se suma una segunda
      rotación (--flow-boost) que solo corre mientras dura el hover: la
      vuelta baja a ~1.5s sin saltos (pausar no reinicia el ángulo).
@@ -294,11 +297,13 @@ body {
     );
   }
 
-  /* Halo: solo el destello, desenfocado, en una franja estrecha alrededor
-     del borde (la máscara va después del blur y lo contiene) */
+  /* Halo: el destello desenfocado alrededor del borde. La franja es
+     amplia (24px) y una máscara elíptica la apaga de forma gradual antes
+     de su límite: la luz se disuelve en el negro, sin media luna ni borde.
+     Máscara = (todo − interior del botón) ∩ desvanecido elíptico. */
   .btn-flow::after {
-    inset: -7px;
-    padding: 7px;
+    inset: -24px;
+    padding: 24px;
     z-index: -1;
     background: conic-gradient(
       from calc(var(--flow-angle) + var(--flow-boost)),
@@ -306,34 +311,82 @@ body {
       var(--flow-arc),
       transparent 360deg
     );
-    filter: blur(8px);
-    opacity: 0.42;
+    filter: blur(12px);
+    opacity: 0.25;
     transition: opacity 0.3s ease;
+    -webkit-mask:
+      radial-gradient(farthest-side, #000 55%, transparent 100%),
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: source-in, xor;
+    mask:
+      radial-gradient(farthest-side, #000 55%, transparent 100%) intersect,
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    /* Sin repetición: el blur que sale de la caja no vuelve a encenderse
+       con una copia de la máscara (eso dibujaba un contorno tenue) */
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  /* Luz interior: el mismo destello, desenfocado, dentro del botón y
+     recortado a su forma (inset 1.5px, mismo radio). El texto va encima. */
+  .btn-flow__inner {
+    position: absolute;
+    inset: 1.5px;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .btn-flow__inner::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    background: conic-gradient(
+      from calc(var(--flow-angle) + var(--flow-boost)),
+      transparent 0deg 285deg,
+      var(--flow-arc),
+      transparent 360deg
+    );
+    filter: blur(10px);
+    opacity: 0.2;
+    animation:
+      flow-spin 3.5s linear infinite,
+      flow-boost 2.6s linear infinite paused;
+  }
+
+  .btn-flow .ui-btn__label {
+    position: relative; /* por encima de la luz interior */
   }
 
   .btn-flow:hover::before,
   .btn-flow:hover::after,
+  .btn-flow:hover .btn-flow__inner::before,
   .btn-flow:focus-visible::before,
-  .btn-flow:focus-visible::after {
+  .btn-flow:focus-visible::after,
+  .btn-flow:focus-visible .btn-flow__inner::before {
     animation-play-state: running, running;
   }
 
   .btn-flow:hover::after,
   .btn-flow:focus-visible::after {
-    opacity: 0.55;
+    opacity: 0.33;
   }
 
   /* Con JS (scripts/flow-border.ts) el ángulo lo anima la Web Animations
      API a velocidad lineal constante sobre el contorno; la animación CSS
      de arriba queda solo como respaldo. */
   .btn-flow.is-flow-js::before,
-  .btn-flow.is-flow-js::after {
+  .btn-flow.is-flow-js::after,
+  .btn-flow.is-flow-js .btn-flow__inner::before {
     animation: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .btn-flow::before,
-    .btn-flow::after {
+    .btn-flow::after,
+    .btn-flow__inner::before {
       animation: none;
     }
 
@@ -347,7 +400,8 @@ body {
       );
     }
 
-    .btn-flow::after {
+    .btn-flow::after,
+    .btn-flow__inner {
       display: none;
     }
   }

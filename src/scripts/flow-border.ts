@@ -9,7 +9,8 @@
  * `--flow-angle` repartidos por igual en el tiempo (lineal entre ellos):
  * el destello recorre el borde a velocidad lineal constante.
  *
- * - Web Animations API sobre ::before (borde) y ::after (halo), en sincronía.
+ * - Web Animations API sobre ::before (borde), ::after (halo) y la luz
+ *   interior (.btn-flow__inner::before), las tres en sincronía.
  * - ResizeObserver: se recalcula si el botón cambia de tamaño.
  * - Hover/focus: la vuelta se acelera cambiando playbackRate con suavidad.
  * - Sin JS (o sin soporte) queda la animación CSS lineal original.
@@ -77,8 +78,14 @@ function setup(btn: HTMLElement) {
     const time = animations[0]?.currentTime ?? 0;
     for (const a of animations) a.cancel();
     const keyframes = pillAngles(w, h).map((deg) => ({ "--flow-angle": `${deg}deg` }));
-    const next = (["::before", "::after"] as const).map((pseudoElement) => {
-      const a = btn.animate(keyframes, {
+    const inner = btn.querySelector<HTMLElement>(".btn-flow__inner");
+    const targets: [HTMLElement, string][] = [
+      [btn, "::before"],
+      [btn, "::after"],
+      ...(inner ? ([[inner, "::before"]] as [HTMLElement, string][]) : []),
+    ];
+    const next = targets.map(([el, pseudoElement]) => {
+      const a = el.animate(keyframes, {
         duration: DURATION,
         iterations: Infinity,
         easing: "linear",
