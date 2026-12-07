@@ -32,7 +32,3 @@ src/
   assets/               Imágenes optimizadas por Astro
 public/                 Archivos que se sirven tal cual
 ```
-
-## Convenciones
-
-Las reglas de diseño, tipografía, anchos y forma de trabajo están en [`CLAUDE.md`](CLAUDE.md).

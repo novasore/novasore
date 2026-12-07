@@ -24,7 +24,8 @@ pnpm-debug.log*
 .idea/
 
 
-# Herramientas locales (no se publican): skills de Claude, auditorías y scripts de Lighthouse
+# Herramientas y notas locales (no se publican)
 .claude/
+CLAUDE.md
 docs/lighthouse/
 scripts/lighthouse/
