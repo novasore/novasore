@@ -1,4 +1,5 @@
 ---
+import Button from "../ui/Button.astro";
 /**
  * Contacto del inicio (#contacto): formulario corto que, al enviarse, abre
  * WhatsApp con el mensaje armado. Sin JavaScript queda el enlace directo
@@ -107,10 +108,7 @@ const email = site.email;
       </div>
 
       <div class="field--full contact__actions">
-        <button class="contact__submit" type="submit">
-          Enviar por WhatsApp
-          <Icon name="send" />
-        </button>
+        <Button type="submit" class="contact__submit">Enviar por WhatsApp</Button>
         <p class="contact__status" role="status" aria-live="polite" data-status></p>
       </div>
     </form>
@@ -312,33 +310,6 @@ const email = site.email;
     margin-top: 4px;
   }
 
-  .contact__submit {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 48px;
-    padding: 12px 22px;
-    border: 0;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #1b56fd 0%, #133db4 100%);
-    color: #fff;
-    font: inherit;
-    font-size: var(--text-body);
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgb(27 86 253 / 0.3);
-    transition: translate 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  .contact__submit:hover {
-    translate: 0 -2px;
-  }
-
-  .contact__submit:focus-visible {
-    outline: 3px solid #fff;
-    outline-offset: 3px;
-  }
-
   .contact__status {
     margin: 0;
     font-size: var(--text-small);
@@ -357,15 +328,6 @@ const email = site.email;
     border: 0;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .contact__submit {
-      transition: none;
-    }
-    .contact__submit:hover {
-      translate: none;
-    }
-  }
-
   @media (max-width: 900px) {
     .contact__inner {
       grid-template-columns: minmax(0, 1fr);
@@ -376,10 +338,8 @@ const email = site.email;
     .contact__form {
       grid-template-columns: minmax(0, 1fr);
     }
-
     .contact__submit {
       width: 100%;
-      justify-content: center;
     }
   }
 </style>

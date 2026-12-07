@@ -1,5 +1,5 @@
 ---
-import Icon from "../ui/Icon.astro";
+import Button from "../ui/Button.astro";
 import { whatsappUrl } from "../../config/site";
 ---
 
@@ -18,14 +18,10 @@ import { whatsappUrl } from "../../config/site";
       Nosotros la diseñamos, la programamos<br />
       <span class="highlight text-gradient">y la hacemos realidad.</span>
     </h2>
-    <a
-      href={whatsappUrl()}
-      class="cta__btn tap reveal"
-      style="--reveal-delay:.18s"
-    >
-      Cotizar mi proyecto
-      <Icon name="chevron_right" />
-    </a>
+    <!-- La entrada va en el contenedor: el botón tiene sus propias transiciones -->
+    <div class="cta__action reveal" style="--reveal-delay:.18s">
+      <Button href={whatsappUrl()}>Cotizar mi proyecto</Button>
+    </div>
   </div>
 </section>
 
@@ -104,45 +100,9 @@ import { whatsappUrl } from "../../config/site";
     font-weight: 600;
   }
 
-  .cta__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 14px 28px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #1b56fd 0%, #133db4 100%);
-    color: #ffffff;
-    font-weight: 500;
-    font-size: var(--text-body);
-    text-decoration: none;
-    transition:
-      transform 0.2s ease,
-      box-shadow 0.2s ease;
-    box-shadow: 0 4px 12px rgba(27, 86, 253, 0.3);
-  }
-
-  .cta__btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(27, 86, 253, 0.4);
-  }
-
-  .cta__btn:active {
-    transform: translateY(0);
-    box-shadow: 0 4px 12px rgba(27, 86, 253, 0.3);
-  }
-
-  .cta__btn .icon {
-    font-size: 1.2rem;
-  }
-
   @media (max-width: 640px) {
     .cta__watermark-wrapper {
       top: 60px;
-    }
-
-    .cta__btn {
-      padding: 12px 24px;
     }
   }
 </style>
