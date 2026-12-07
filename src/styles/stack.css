@@ -75,8 +75,13 @@
     animation-name: stack-dim;
   }
 
+  /* Conserva las transiciones de hover de .card-dark (card-dark.css) */
   .stack.is-stack-io .stack__card {
-    transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition:
+      scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+      border-color 250ms ease,
+      background-color 250ms ease,
+      translate 250ms ease;
   }
 
   .stack.is-stack-io .stack__card::after {

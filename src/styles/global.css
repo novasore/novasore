@@ -2,6 +2,7 @@
    las animaciones compartidas viven en animations.css. */
 @import "./animations.css";
 @import "./stack.css";
+@import "./card-dark.css";
 
 * {
   margin: 0;
@@ -139,6 +140,92 @@ body {
   width: max(100%, 44px);
   height: max(100%, 44px);
   transform: translate(-50%, -50%);
+}
+
+/* === Fondo azul con cuadrícula ===
+   Resplandor azul que baja desde arriba al centro (bg-hero.svg) y la
+   cuadrícula de líneas finas (Vectorbg.svg). Lo usan el hero de las páginas
+   internas (PageLayout) y "Por qué nosotros" (WhyUs).
+   - El fondo es un ::before con z-index 0: el contenido del elemento debe
+     tener position (relative) para quedar encima.
+   - .bg-blue-grid--fade: desvanece el fondo hacia los lados y hacia abajo
+     (para usarlo en una sección dentro de una página negra). Con
+     --bg-fade-top el fondo además entra desde negro arriba (p. ej. bajo una
+     pestaña de NotchDivider).
+   - .bg-blue-grid--primary: el resplandor con el azul principal
+     (--color-primary) en lugar del de bg-hero.svg. Forma y posición en
+     variables (--bg-glow-rx/-ry/-y, --bg-glow-stops): por defecto, la misma
+     elipse que bg-hero.svg; una sección puede cambiarlas y reutilizarlas
+     (p. ej. para iluminar la pestaña de NotchDivider con la misma luz). */
+.bg-blue-grid {
+  position: relative;
+}
+
+.bg-blue-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url("../assets/backgrounds/Vectorbg.svg"), url("../assets/backgrounds/bg-hero.svg");
+  background-position:
+    center 15px,
+    center top;
+  background-size:
+    auto,
+    1600px auto;
+  background-repeat: repeat, no-repeat;
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+.bg-blue-grid--fade::before {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 var(--bg-fade-top, 0px)),
+    radial-gradient(ellipse 75% 100% at 50% 0, #000 45%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 var(--bg-fade-top, 0px)),
+    radial-gradient(ellipse 75% 100% at 50% 0, #000 45%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Por defecto, la elipse de bg-hero.svg a 1600px de ancho (centro 233px
+   por encima, radios 800×654px); las paradas intermedias imitan su
+   desenfoque */
+.bg-blue-grid--primary {
+  --bg-glow-rx: 800px;
+  --bg-glow-ry: 654px;
+  --bg-glow-y: -233px;
+  --bg-glow-stops:
+    var(--color-primary) 0%,
+    var(--color-primary) 30%,
+    color-mix(in srgb, var(--color-primary) 72%, transparent) 48%,
+    color-mix(in srgb, var(--color-primary) 40%, transparent) 64%,
+    color-mix(in srgb, var(--color-primary) 16%, transparent) 80%,
+    color-mix(in srgb, var(--color-primary) 4%, transparent) 92%,
+    transparent 100%;
+}
+
+.bg-blue-grid--primary::before {
+  background-image:
+    url("../assets/backgrounds/Vectorbg.svg"),
+    radial-gradient(
+      ellipse var(--bg-glow-rx) var(--bg-glow-ry) at 50% var(--bg-glow-y),
+      var(--bg-glow-stops)
+    );
+  background-size:
+    auto,
+    100% 100%;
+  /* Opaco: la luz coincide exactamente con la que se reutilice fuera */
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .bg-blue-grid::before {
+    background-position:
+      center -10px,
+      center top;
+  }
 }
 
 .section-tag {

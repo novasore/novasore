@@ -1,7 +1,7 @@
 ---
 /**
- * Layout de las páginas internas con el fondo de cuadrícula del hero
- * (/servicios, /paginas-web-ambato). Recibe las mismas props que Layout
+ * Layout de las páginas internas con el fondo azul con cuadrícula
+ * (.bg-blue-grid de global.css) (/servicios, /paginas-web-ambato). Recibe las mismas props que Layout
  * y deja un espacio arriba para el header.
  *
  * `class` va al contenedor del fondo, para que la página pueda ajustar
@@ -15,7 +15,7 @@ const { class: className, ...layoutProps } = Astro.props;
 ---
 
 <Layout {...layoutProps}>
-  <div class:list={["page-bg", className]}>
+  <div class:list={["page-bg", "bg-blue-grid", className]}>
     <div class="page-bg__spacer" aria-hidden="true"></div>
     <slot />
   </div>
@@ -33,32 +33,7 @@ const { class: className, ...layoutProps } = Astro.props;
     display: flow-root;
   }
 
-  .page-bg::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: url("../assets/backgrounds/Vectorbg.svg"), url("../assets/backgrounds/bg-hero.svg");
-    background-position:
-      center 15px,
-      center top;
-    background-size:
-      auto,
-      1600px auto;
-    background-repeat: repeat, no-repeat;
-    opacity: 0.95;
-    pointer-events: none;
-    z-index: 0;
-  }
-
   .page-bg__spacer {
     height: clamp(100px, 15vh, 120px);
-  }
-
-  @media (max-width: 768px) {
-    .page-bg::before {
-      background-position:
-        center -10px,
-        center top;
-    }
   }
 </style>

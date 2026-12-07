@@ -1,18 +1,20 @@
 import type { ImageMetadata } from 'astro';
-import avatar from '../assets/avatar.png';
 
 export interface Testimonial {
   quote: string;
   name: string;
-  /** Cargo y empresa. Vacío: no se muestra. */
+  /** Cargo y empresa (p. ej. "Director, Pitágoras Preuniversitario").
+   *  Vacío: no se muestra. */
   role: string;
-  photo: ImageMetadata;
+  /** Foto real del cliente (src/assets/). Sin foto: avatar con sus iniciales. */
+  photo?: ImageMetadata;
 }
 
 /*
  * TODO: confirmar que cada testimonio es real (texto aprobado por el
- * cliente), completar cargo/empresa y reemplazar el avatar genérico por su
- * foto. Se retiró uno que citaba "ventas +150% en 3 meses" sin respaldo.
+ * cliente), completar cargo/empresa y agregar su foto (mientras tanto se
+ * muestran sus iniciales). Se retiró uno que citaba "ventas +150% en 3
+ * meses" sin respaldo.
  */
 export const testimonials: readonly Testimonial[] = [
   {
@@ -20,21 +22,21 @@ export const testimonials: readonly Testimonial[] = [
       'Buscaba quien me ayude con la página web de mi preuniversitario y el equipo de Novasore me ayudó. Estoy muy feliz con mi sitio web.',
     name: 'Christian Dávila',
     role: '', // TODO: cargo y empresa
-    photo: avatar, // TODO: foto real
+    // TODO: photo (foto real); sin ella se muestran las iniciales
   },
   {
     quote:
       'Gracias al sistema de chatbots que Novasore instaló, mi negocio ahora atiende clientes las 24 horas sin que yo tenga que estar presente.',
     name: 'David Mayorga',
     role: '', // TODO: cargo y empresa
-    photo: avatar, // TODO: foto real
+    // TODO: photo (foto real); sin ella se muestran las iniciales
   },
   {
     quote:
       'Increíble trabajo con nuestra tienda online. El diseño es moderno y la velocidad de carga es impresionante. Muy recomendados.',
     name: 'Roberto Silva',
     role: '', // TODO: cargo y empresa
-    photo: avatar, // TODO: foto real
+    // TODO: photo (foto real); sin ella se muestran las iniciales
   },
 ];
 

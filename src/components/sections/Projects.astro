@@ -271,9 +271,10 @@ const variantWidths = (max: number) =>
   <style>
     .projects {
       position: relative;
-      /* Arriba: al menos 80px bajo la pestaña del proceso (NotchDivider) */
+      /* Arriba: al menos 80px bajo la pestaña del proceso (NotchDivider).
+         Abajo: aire para la pestaña que sube de "Por qué nosotros" */
       padding: calc(max(80px, var(--section-padding-y) * 1.5) + var(--notch-depth))
-        0 calc(var(--section-padding-y) * 1.5);
+        0 calc(var(--section-padding-y) * 1.5 + var(--notch-depth));
       background: #ffffff; /* Fondo claro */
       color: #1a1a2e; /* Texto oscuro */
       overflow: visible;
@@ -709,7 +710,7 @@ const variantWidths = (max: number) =>
     @media (max-width: 720px) {
       .projects {
         padding: calc(max(56px, var(--section-padding-y-tight)) + var(--notch-depth))
-          0 var(--section-padding-y-tight);
+          0 calc(var(--section-padding-y-tight) + var(--notch-depth));
       }
 
       .projects__inner {

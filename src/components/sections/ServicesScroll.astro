@@ -74,9 +74,9 @@ const ctaHref = whatsappUrl(
         {
           items.map((service) => (
             <li class="stack__item" id={service.id} style={`--i:${service.index}`}>
-              <article class="stack__card svc-card" aria-labelledby={`${service.id}-title`}>
+              <article class="stack__card svc-card card-dark" aria-labelledby={`${service.id}-title`}>
                 <span
-                  class="svc-card__icon"
+                  class="svc-card__icon card-dark__glow"
                   style={`--icon-bg:${service.color}`}
                   aria-hidden="true"
                 >
@@ -117,8 +117,6 @@ const ctaHref = whatsappUrl(
 <style>
   .svc {
     --svc-bg: #000;
-    --svc-card: #0b0d10;
-    --svc-border: rgb(255 255 255 / 0.08);
     --svc-muted: #a1a7b3;
     --svc-accent: #1b56fd;
     /* Última línea del título: degradado de la marca pedido para esta sección */
@@ -210,28 +208,7 @@ const ctaHref = whatsappUrl(
     grid-template-rows: auto auto auto auto 1fr;
     justify-items: start;
     padding: clamp(24px, 3vw, 40px);
-    border: 1px solid var(--svc-border);
-    border-radius: 16px;
-    background: var(--svc-card);
-  }
-
-  /* Borde y resplandor interno de hover (solo opacity) */
-  .svc-card::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    border: 1px solid rgb(27 86 253 / 0.55);
-    box-shadow: inset 0 0 48px rgb(27 86 253 / 0.12);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .svc-card:hover::before {
-      opacity: 1;
-    }
+    /* fondo, borde y hover: .card-dark (card-dark.css) */
   }
 
   .svc-card__icon {

@@ -35,12 +35,12 @@ const steps = processSteps.map((step, index) => ({
         steps.map((step) => (
           <li class="stack__item reveal" style={`--i:${step.index}`}>
             <article
-              class="stack__card pstep"
+              class="stack__card pstep card-dark"
               aria-labelledby={`pstep-${step.number}`}
             >
               <span class="pstep__tag">{step.tag}</span>
               <span class="pstep__num" aria-hidden="true">
-                <span class="pstep__slash">/</span>
+                <span class="pstep__slash card-dark__glow-text">/</span>
                 {step.number}
               </span>
               <div class="pstep__body">
@@ -60,10 +60,8 @@ const steps = processSteps.map((step, index) => ({
 
 <style>
   .process {
-    --pstep-bg: #0b0e12;
-    --pstep-border: rgb(255 255 255 / 0.08);
-    --pstep-muted: #a1a7b3; /* 8,1:1 sobre --pstep-bg */
-    /* #6B7280 da 4:1 sobre --pstep-bg (no llega a AA): un poco más claro,
+    --pstep-muted: #a1a7b3; /* 8,1:1 sobre la tarjeta (.card-dark) */
+    /* #6B7280 da 4:1 sobre la tarjeta (no llega a AA): un poco más claro,
        5:1 */
     --pstep-faint: #7c8391;
 
@@ -161,9 +159,7 @@ const steps = processSteps.map((step, index) => ({
     /* El alto extra (filas iguales) queda abajo, no entre filas */
     align-content: start;
     padding: clamp(32px, 3.4vw, 48px) clamp(28px, 3.4vw, 48px);
-    border: 1px solid var(--pstep-border);
-    border-radius: 16px;
-    background: var(--pstep-bg);
+    /* fondo, borde y hover: .card-dark (card-dark.css) */
   }
 
   .pstep__tag {
@@ -224,8 +220,16 @@ const steps = processSteps.map((step, index) => ({
 
   /* Fila vacía al final de la lista (mismo alto que una tarjeta): la pila
      completa, con la última tarjeta entera, se sostiene antes de seguir
-     hacia Proyectos. Solo cuando hay apilado. */
+     hacia Proyectos. Solo cuando hay apilado.
+     Ese recorrido va DENTRO de la lista, así que aquí sobra el
+     padding-bottom de .stack (stack.css): queda como espacio vacío bajo la
+     última tarjeta (el sticky no entra en el padding). Debajo solo queda el
+     padding inferior de la sección. */
   @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    .process__list {
+      padding-bottom: 0;
+    }
+
     .process__list::after {
       content: "";
     }
