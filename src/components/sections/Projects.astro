@@ -1,6 +1,7 @@
 ---
 import { Picture } from "astro:assets";
 import { projects as allProjects } from "../../data/projects";
+import NotchDivider from "../ui/NotchDivider.astro";
 
 // Portada: solo los proyectos destacados (`featured` en data/projects.ts).
 const projects = allProjects.filter((project) => project.featured);
@@ -18,6 +19,8 @@ const variantWidths = (max: number) =>
 ---
 
 <section class="projects" id="proyectos" data-projects>
+  <!-- Pestaña negra que baja desde el proceso -->
+  <NotchDivider direction="down" />
   <div class="projects__halo" aria-hidden="true"></div>
   <div class="container container--wide projects__inner">
     <span
@@ -268,8 +271,9 @@ const variantWidths = (max: number) =>
   <style>
     .projects {
       position: relative;
-      padding: calc(var(--section-padding-y) * 1.5) 0
-        calc(var(--section-padding-y) * 1.5);
+      /* Arriba: al menos 80px bajo la pestaña del proceso (NotchDivider) */
+      padding: calc(max(80px, var(--section-padding-y) * 1.5) + var(--notch-depth))
+        0 calc(var(--section-padding-y) * 1.5);
       background: #ffffff; /* Fondo claro */
       color: #1a1a2e; /* Texto oscuro */
       overflow: visible;
@@ -704,7 +708,8 @@ const variantWidths = (max: number) =>
 
     @media (max-width: 720px) {
       .projects {
-        padding: var(--section-padding-y-tight) 0;
+        padding: calc(max(56px, var(--section-padding-y-tight)) + var(--notch-depth))
+          0 var(--section-padding-y-tight);
       }
 
       .projects__inner {
@@ -714,7 +719,9 @@ const variantWidths = (max: number) =>
 
     @media (max-width: 640px) {
       .projects {
-        padding-top: calc(var(--section-padding-y) * 2.5);
+        padding-top: calc(
+          max(56px, var(--section-padding-y) * 2.5) + var(--notch-depth)
+        );
       }
     }
 

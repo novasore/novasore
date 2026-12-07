@@ -1,0 +1,92 @@
+---
+/**
+ * Divisor con pestaña central entre dos secciones: la unión es una línea
+ * recta y del centro sale una pestaña con hombros en curva S.
+ *
+ * direction:
+ * - "down": la pestaña sale de la sección de arriba y baja. El divisor va
+ *   como primer hijo de la sección de ABAJO; esa sección suma
+ *   `var(--notch-depth)` (global.css) a su padding superior.
+ * - "up": la pestaña sale de la sección de abajo y sube (espejo vertical
+ *   exacto). El divisor va como primer hijo de la sección de ABAJO (la que
+ *   da el color), y la sección de arriba deja aire para la pestaña.
+ * En ambos casos la sección que lo contiene necesita `position: relative`.
+ *
+ * color: color de la pestaña = fondo de la sección de la que sale (token).
+ */
+interface Props {
+  direction?: "down" | "up";
+  color?: string;
+}
+
+const { direction = "down", color = "var(--color-bg)" } = Astro.props;
+---
+
+<div
+  class:list={["notch", `notch--${direction}`]}
+  style={`--notch-color: ${color}`}
+  aria-hidden="true"
+>
+</div>
+
+<style>
+  /* Pestaña: un bloque del color de la sección de la que sale (token) recortado
+     en 3 piezas de máscara:
+     - Hombros: SVG de tamaño fijo (96×22px; 40×14px en móvil) con una curva
+       en S, Bézier cúbica con tangentes horizontales en ambos extremos
+       (M0,0 C W/2,0 W/2,H W,H). Nunca se estiran: las curvas no se deforman.
+       Llevan una franja de 2px que entra en la sección de la que sale (del
+       mismo color), en el mismo path: no hay línea en esa unión.
+     - Tramo plano central: rectángulo que se estira y solapa 1px con cada
+       hombro (sin costura). Alturas y anchos de los SVG en px enteros. */
+  .notch {
+    --flat: 44%; /* parte plana inferior */
+    --cap-w: 96px;
+    --cap-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -2 96 24' shape-rendering='geometricPrecision'%3E%3Cpath d='M0-2V0C48 0 48 22 96 22V-2Z'/%3E%3C/svg%3E");
+    --cap-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -2 96 24' shape-rendering='geometricPrecision'%3E%3Cpath d='M96-2V0C48 0 48 22 0 22V-2Z'/%3E%3C/svg%3E");
+    --solid: linear-gradient(#000, #000);
+    position: absolute;
+    z-index: 1;
+    top: -2px;
+    left: 50%;
+    translate: -50% 0;
+    width: calc(var(--flat) + 2 * var(--cap-w));
+    max-width: 100%;
+    height: calc(var(--notch-depth) + 2px);
+    background: var(--notch-color);
+    pointer-events: none;
+    -webkit-mask:
+      var(--cap-l) left top / var(--cap-w) 100% no-repeat,
+      var(--cap-r) right top / var(--cap-w) 100% no-repeat,
+      var(--solid) center / calc(100% - 2 * var(--cap-w) + 2px) 100% no-repeat;
+    mask:
+      var(--cap-l) left top / var(--cap-w) 100% no-repeat,
+      var(--cap-r) right top / var(--cap-w) 100% no-repeat,
+      var(--solid) center / calc(100% - 2 * var(--cap-w) + 2px) 100% no-repeat;
+  }
+
+  /* Sube: el mismo bloque volteado en vertical (la franja de 2px queda
+     abajo, dentro de la sección de la que sale) */
+  .notch--up {
+    top: auto;
+    bottom: calc(100% - 2px);
+    scale: 1 -1;
+  }
+
+  @media (max-width: 1023px) {
+    .notch {
+      --flat: 49%;
+    }
+  }
+
+  /* Móvil: pestaña estrecha, a cada lado queda ≥ 15 % de línea recta.
+     La profundidad (14px) viene de --notch-depth. */
+  @media (max-width: 767px) {
+    .notch {
+      --flat: 44%;
+      --cap-w: 40px;
+      --cap-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -2 40 16' shape-rendering='geometricPrecision'%3E%3Cpath d='M0-2V0C20 0 20 14 40 14V-2Z'/%3E%3C/svg%3E");
+      --cap-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -2 40 16' shape-rendering='geometricPrecision'%3E%3Cpath d='M40-2V0C20 0 20 14 0 14V-2Z'/%3E%3C/svg%3E");
+    }
+  }
+</style>

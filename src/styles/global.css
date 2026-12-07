@@ -41,6 +41,11 @@ body {
   --shadow-elevated: 0 10px 30px rgba(0, 0, 0, .2);
   --section-padding-y: clamp(14px, 3vh, 30px);
   --section-padding-y-tight: clamp(10px, 2.5vh, 24px);
+  /* Separación amplia (p. ej. carrusel del hero → divisor de la misión):
+     60px móvil, 80px tablet, 112px escritorio */
+  --section-padding-y-loose: 60px;
+  /* Profundidad de la pestaña de NotchDivider (14px móvil, 22px desde 768px) */
+  --notch-depth: 14px;
 
   /* Sistema de anchos (único lugar donde se definen) */
   --gutter: clamp(20px, 5vw, 64px);   /* margen lateral: 20px móvil → 64px escritorio */
@@ -79,10 +84,18 @@ body {
   --tracking-caps: 0.12em;
 }
 
+@media (min-width: 768px) {
+  :root {
+    --section-padding-y-loose: 80px;
+    --notch-depth: 22px;
+  }
+}
+
 @media (min-width: 1024px) {
   :root {
     --section-padding-y: clamp(24px, 5vh, 48px);
     --section-padding-y-tight: clamp(16px, 4vh, 36px);
+    --section-padding-y-loose: 112px;
   }
 }
 

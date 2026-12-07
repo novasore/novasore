@@ -1,10 +1,13 @@
 ---
 import LiteYouTube from "../ui/LiteYouTube.astro";
 import TechLogos from "./TechLogos.astro";
+import NotchDivider from "../ui/NotchDivider.astro";
 import missionPoster from "../../assets/youtube/C08SPlIXDwU.jpg";
 ---
 
 <section class="mission" id="mision" aria-labelledby="mission-title">
+  <!-- Pestaña negra que baja del hero -->
+  <NotchDivider direction="down" />
   <div class="container container--center">
     <div
       class="section-tag mission__tag reveal"
@@ -46,15 +49,14 @@ import missionPoster from "../../assets/youtube/C08SPlIXDwU.jpg";
 </section>
 
 <style>
-  /* Sección clara que "sube" sobre el hero: esquinas superiores redondeadas
-     sobre el negro de la página, igual que la hoja negra de servicios sube
-     sobre este mismo fondo claro. */
+  /* Unión recta con el hero, del que baja una pestaña negra al centro
+     (NotchDivider): el contenido empieza bajo la pestaña. */
   .mission {
     position: relative;
-    padding-block: clamp(56px, 9vw, 112px);
+    padding-block: calc(clamp(56px, 9vw, 112px) + var(--notch-depth))
+      clamp(56px, 9vw, 112px);
     background: var(--color-bg-light);
     color: var(--color-text-dark);
-    border-radius: clamp(24px, 4vw, 48px) clamp(24px, 4vw, 48px) 0 0;
   }
 
   /* Variante clara de .section-tag (como "¿Qué hacemos?"): solo el texto */
@@ -111,7 +113,7 @@ import missionPoster from "../../assets/youtube/C08SPlIXDwU.jpg";
 
   @media (orientation: landscape) and (max-height: 500px) {
     .mission {
-      padding-block: 40px;
+      padding-block: calc(40px + var(--notch-depth)) 40px;
     }
   }
 </style>
