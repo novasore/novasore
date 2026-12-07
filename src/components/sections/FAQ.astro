@@ -1,8 +1,8 @@
 ﻿---
 /**
  * Preguntas frecuentes: 2 columnas de tarjetas acordeón (<details> nativo,
- * una abierta a la vez) sobre negro, con un resplandor azul que sube desde
- * el borde inferior y termina en la línea del footer.
+ * una abierta a la vez) semitransparentes, con un resplandor azul que sube
+ * desde el borde inferior y se ve a través de la fila de abajo.
  * Las preguntas salen de src/data/faqs.ts (también el JSON-LD de index).
  */
 import { faqs } from "../../data/faqs";
@@ -83,8 +83,10 @@ import { faqs } from "../../data/faqs";
       color: var(--color-text);
     }
 
-    /* Resplandor azul que sube desde el borde inferior (la línea del
-       footer) y se desvanece hacia arriba; paradas suaves, sin bandas */
+    /* Resplandor azul pegado al borde inferior, como una luz que sale de
+       la línea del footer; elipse ancha con caída gradual hacia arriba, sin
+       bandas. Su parte más intensa toca la línea del footer y no la cruza
+       (overflow: clip de la sección). */
     .faq::before {
       content: "";
       position: absolute;
@@ -92,12 +94,14 @@ import { faqs } from "../../data/faqs";
       z-index: -1;
       pointer-events: none;
       background: radial-gradient(
-        ellipse var(--faq-glow-w, 640px) 78% at 50% 100%,
-        rgb(27 86 253 / 0.3) 0%,
-        rgb(27 86 253 / 0.24) 18%,
-        rgb(27 86 253 / 0.15) 38%,
-        rgb(27 86 253 / 0.08) 58%,
-        rgb(27 86 253 / 0.03) 78%,
+        ellipse var(--faq-glow-w, 640px) 98% at 50% 100%,
+        rgb(27 86 253 / 0.65) 0%,
+        rgb(27 86 253 / 0.55) 12%,
+        rgb(27 86 253 / 0.43) 25%,
+        rgb(27 86 253 / 0.3) 40%,
+        rgb(27 86 253 / 0.18) 56%,
+        rgb(27 86 253 / 0.09) 71%,
+        rgb(27 86 253 / 0.03) 86%,
         transparent 100%
       );
     }
@@ -134,14 +138,27 @@ import { faqs } from "../../data/faqs";
       interpolate-size: allow-keywords;
       border: 1px solid rgb(255 255 255 / 0.06);
       border-radius: 10px;
-      background: #0b0e12;
-      transition: border-color 250ms ease;
+      /* Semitransparente: el resplandor se ve difuso a través (tinte azul
+         abajo, casi negro arriba). Sin backdrop-filter, más opaca. */
+      background: rgb(11 14 18 / 0.85);
+      transition:
+        border-color 250ms ease,
+        background-color 250ms ease;
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+      .faq__item {
+        background: rgb(11 14 18 / 0.45);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+      }
     }
 
     /* Hover: el mismo borde que .card-dark */
     @media (hover: hover) and (pointer: fine) {
       .faq__item:hover {
         border-color: rgb(27 86 253 / 0.35);
+        background-color: rgb(14 18 26 / 0.6);
       }
     }
 
@@ -208,7 +225,7 @@ import { faqs } from "../../data/faqs";
       margin: 0;
       font-size: var(--text-small);
       line-height: var(--leading-body);
-      color: #a1a7b3; /* 8:1 sobre #0b0e12 */
+      color: #a1a7b3; /* AA medido sobre la zona más brillante (ver informe) */
     }
 
     .faq__link {
