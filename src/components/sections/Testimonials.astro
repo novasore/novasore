@@ -118,7 +118,7 @@ const initials = (name: string) =>
     /* Arriba poco: "Por qué nosotros" ya deja su padding inferior (misma
        superficie negra, sin divisor) */
     /* Total con el de arriba: ~80px en móvil y 120–140px en escritorio */
-    padding: min(var(--section-padding-y-tight), 24px) 0 clamp(60px, 12vh, 100px);
+    padding: min(var(--section-padding-y-tight), 24px) 0 var(--section-padding-y-loose);
     background: var(--color-bg);
     color: var(--color-text);
   }
