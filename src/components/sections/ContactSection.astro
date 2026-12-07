@@ -108,7 +108,7 @@ const email = site.email;
       </div>
 
       <div class="field--full contact__actions">
-        <Button type="submit" class="contact__submit">Enviar por WhatsApp</Button>
+        <Button type="submit" class="contact__submit" fullWidth>Enviar por WhatsApp</Button>
         <p class="contact__status" role="status" aria-live="polite" data-status></p>
       </div>
     </form>
@@ -337,9 +337,6 @@ const email = site.email;
   @media (max-width: 560px) {
     .contact__form {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .contact__submit {
-      width: 100%;
     }
   }
 </style>

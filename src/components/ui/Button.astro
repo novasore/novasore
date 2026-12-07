@@ -17,6 +17,10 @@
  * variant "secondary": fondo casi transparente con borde azul (Flow Border
  * del hero, .btn-flow en global.css). `arrow` muestra un chevron.
  *
+ * Ancho: el que pide su contenido (nunca más que su contenedor). Con
+ * `fullWidth` ocupa todo el ancho en móvil (< 768px), p. ej. el envío de un
+ * formulario.
+ *
  * Sin `href` se renderiza un <button> (p. ej. `type="submit"`).
  * El resto de atributos (target, rel, data-*, aria-*) pasan tal cual.
  */
@@ -24,6 +28,8 @@ interface Props {
   href?: string;
   variant?: "primary" | "secondary";
   size?: "default" | "compact";
+  /** Todo el ancho en móvil (< 768px). */
+  fullWidth?: boolean;
   /** Solo para el secundario: chevron a la derecha. */
   arrow?: boolean;
   class?: string;
@@ -36,6 +42,7 @@ const {
   href,
   variant = "primary",
   size = "default",
+  fullWidth = false,
   arrow = false,
   class: className,
   type = "button",
@@ -59,7 +66,7 @@ const hasFlow = String(className ?? "").split(/\s+/).includes("btn-flow");
   class:list={[
     "ui-btn",
     `ui-btn--${variant}`,
-    { "ui-btn--compact": size === "compact" },
+    { "ui-btn--compact": size === "compact", "ui-btn--full": fullWidth },
     className,
   ]}
   {...rest}
@@ -135,6 +142,7 @@ const hasFlow = String(className ?? "").split(/\s+/).includes("btn-flow");
     gap: 8px;
     min-height: var(--btn-h);
     min-width: 44px;
+    max-width: 100%;
     padding: 0 24px;
     border-radius: 999px;
     border: 1px solid transparent;
@@ -182,6 +190,13 @@ const hasFlow = String(className ?? "").split(/\s+/).includes("btn-flow");
 
   .ui-btn--compact {
     --btn-circle: 32px;
+  }
+
+  @media (max-width: 767px) {
+    .ui-btn--full {
+      display: flex;
+      width: 100%;
+    }
   }
 
   /* Capa blanca: en reposo es el círculo; en hover cubre el botón */

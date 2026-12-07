@@ -62,7 +62,9 @@ const ctaHref = whatsappUrl(
           </Button>
           <!-- TODO: confirmar que el tiempo de respuesta y la asesoría sin costo son reales -->
           <p class="svc__note">
-            Respuesta en menos de 24&nbsp;h · Primera asesoría sin costo
+            <!-- Si no cabe en una línea, se corta en el separador -->
+            <span class="svc__nowrap">Respuesta en menos de 24&nbsp;h&nbsp;·</span>
+            <span class="svc__nowrap">Primera asesoría sin costo</span>
           </p>
         </div>
       </header>
@@ -186,6 +188,10 @@ const ctaHref = whatsappUrl(
     display: grid;
     justify-items: start;
     gap: 12px;
+  }
+
+  .svc__nowrap {
+    white-space: nowrap;
   }
 
   .svc__note {
@@ -407,16 +413,20 @@ const ctaHref = whatsappUrl(
     }
   }
 
+  /* Móvil: la columna de texto va centrada (en escritorio, a la izquierda) */
+  @media (max-width: 767px) {
+    .svc__intro,
+    .svc__actions {
+      justify-items: center;
+      text-align: center;
+    }
+
+    .svc__lead {
+      margin-inline: auto;
+    }
+  }
+
   @media (max-width: 480px) {
-    .svc__actions,
-    .svc__actions :global(.ui-btn) {
-      width: 100%;
-    }
-
-    .svc__actions :global(.ui-btn) {
-      justify-content: center;
-    }
-
     .svc-card__number {
       margin-top: 16px;
     }
