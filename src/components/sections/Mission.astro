@@ -6,7 +6,7 @@ import missionPoster from "../../assets/youtube/C08SPlIXDwU.jpg";
 <section class="mission" id="mision" aria-labelledby="mission-title">
   <div class="container container--center">
     <div
-      class="section-tag reveal"
+      class="section-tag mission__tag reveal"
       style="--reveal-delay:.04s"
     >
       Nuestra misión
@@ -17,7 +17,7 @@ import missionPoster from "../../assets/youtube/C08SPlIXDwU.jpg";
       style="--reveal-delay:.1s"
     >
       <span class="mission__line">Nuestra misión es brindar</span>
-      <span class="mission__line"><span class="text-gradient">soluciones digitales innovadoras</span></span>
+      <span class="mission__line"><span class="text-gradient text-gradient--light">soluciones digitales innovadoras</span></span>
     </h2>
     <p
       class="mission__subtitle reveal"
@@ -42,11 +42,21 @@ import missionPoster from "../../assets/youtube/C08SPlIXDwU.jpg";
 </section>
 
 <style>
+  /* Sección clara que "sube" sobre el hero: esquinas superiores redondeadas
+     sobre el negro de la página, igual que la hoja negra de servicios sube
+     sobre este mismo fondo claro. */
   .mission {
     position: relative;
     padding-block: clamp(56px, 9vw, 112px);
-    background: var(--color-bg);
-    color: var(--color-text);
+    background: var(--color-bg-light);
+    color: var(--color-text-dark);
+    border-radius: clamp(24px, 4vw, 48px) clamp(24px, 4vw, 48px) 0 0;
+  }
+
+  /* Variante clara de .section-tag (como "¿Qué hacemos?"): solo el texto */
+  .mission__tag {
+    color: var(--color-text-dark);
+    opacity: 1;
   }
 
   .mission__title {
@@ -54,7 +64,7 @@ import missionPoster from "../../assets/youtube/C08SPlIXDwU.jpg";
     font-weight: 600;
     line-height: var(--leading-heading);
     letter-spacing: var(--tracking-h2);
-    color: #fff;
+    color: var(--color-text-dark);
     margin: clamp(14px, 2.4vh, 20px) auto clamp(10px, 2vh, 14px);
     text-wrap: balance;
   }
@@ -67,28 +77,24 @@ import missionPoster from "../../assets/youtube/C08SPlIXDwU.jpg";
     font-size: var(--text-lead);
     line-height: var(--leading-body);
     letter-spacing: var(--tracking-body);
-    font-weight: 300;
-    color: color-mix(in oklab, var(--color-text) 72%, transparent);
+    color: var(--color-text-muted-light);
     margin: 0 auto clamp(28px, 5vh, 44px);
   }
 
-  /* Marco de vidrio. Su ancho máximo hace que el video completo quepa en
-     pantallas bajas (móvil horizontal): alto del video ≤ 100svh - 96px. */
+  /* Marco oscuro que flota sobre el fondo claro (borde sutil y sombra
+     amplia). Su ancho máximo hace que el video completo quepa en pantallas
+     bajas (móvil horizontal): alto del video ≤ 100svh - 96px. */
   .mission__frame {
     --frame-pad: clamp(10px, 1.8vw, 24px);
     width: min(100%, (100svh - 96px) * 16 / 9 + 2 * var(--frame-pad));
     margin-inline: auto;
     padding: var(--frame-pad);
     border-radius: clamp(20px, 2.4vw, 28px);
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.07) 0%,
-      rgba(255, 255, 255, 0.03) 100%
-    );
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: linear-gradient(180deg, #161b26 0%, #0b0f1a 100%);
+    border: 1px solid rgb(11 15 26 / 0.12);
     box-shadow:
-      0 20px 40px -4px rgba(0, 0, 0, 0.4),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      0 30px 60px -20px rgb(11 15 26 / 0.25),
+      inset 0 0 0 1px rgb(255 255 255 / 0.06);
   }
 
   .mission__video {

@@ -1,210 +1,146 @@
 ---
 /**
- * Sección de servicios del inicio: columna izquierda fija (sticky) y los
- * servicios en la columna derecha, sin tarjetas. Fondo claro a todo el
- * ancho, con corte recto respecto a las secciones oscuras.
+ * Sección de servicios del inicio (#servicios). Fondo negro, columna
+ * izquierda fija (sticky) y, a la derecha, cinco tarjetas que se apilan al
+ * hacer scroll: cada una es sticky con un `top` creciente y la que queda
+ * atrás se reduce y se oscurece un poco.
  *
- * Imágenes: si existe un archivo en src/assets/services/ con el mismo nombre
- * base que `service.image` (ver src/data/services.ts), se sirve con <Picture>
- * en AVIF/WebP. Si no, se muestra un espacio provisional 16:9.
- * Exportar a 1920×1080 (16:9); ver src/data/services.ts.
+ * - Navegadores con scroll-driven animations: `animation-timeline` sobre la
+ *   línea de tiempo de la lista; el script solo mide las posiciones al
+ *   cargar y al cambiar de tamaño (nada de lecturas de layout por frame).
+ * - Sin soporte: IntersectionObserver alterna `.is-covered` (transición CSS).
+ * - Movimiento reducido: lista normal, sin apilado ni escalado.
+ *
+ * Íconos lineales de Lucide (ISC), en línea y decorativos.
  */
-import type { ImageMetadata } from "astro";
-import { Picture } from "astro:assets";
-import { studioServices } from "../../data/services";
+import Button from "../ui/Button.astro";
+import { studioServices, type StudioServiceIcon } from "../../data/services";
 import { whatsappUrl } from "../../config/site";
 
-const assetImages = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/services/*.{webp,avif,jpg,jpeg,png}",
-  { eager: true },
-);
-const stem = (path: string) =>
-  path.split("/").pop()!.replace(/\.[^.]+$/, "").toLowerCase();
-const imagesByStem = new Map(
-  Object.entries(assetImages).map(([path, mod]) => [stem(path), mod.default]),
-);
+const icons: Record<StudioServiceIcon, string> = {
+  monitor:
+    '<path d="M10 14v4"/><path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7"/><path d="M7 18h4"/><rect x="15" y="9" width="7" height="12" rx="2"/>',
+  dashboard:
+    '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+  search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  headset:
+    '<path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/>',
+};
 
 const items = studioServices.map((service, index) => ({
   ...service,
+  index,
   number: String(index + 1).padStart(2, "0"),
-  picture: imagesByStem.get(stem(service.image)),
 }));
 
 const ctaHref = whatsappUrl(
-  "Hola, quiero cotizar un proyecto. ¿Me pueden dar más información?",
+  "Hola, quiero contarles sobre mi proyecto. ¿Me pueden dar más información?",
 );
 ---
 
-<section
-  class="svc"
-  id="servicios"
-  aria-labelledby="svc-title"
-  data-svc
->
-  <div class="container svc__inner">
-    <header class="svc__intro">
-      <p
-        class="section-tag svc__tag reveal"
-        style="--reveal-delay:.04s"
-      >
-        ¿Qué hacemos?
-      </p>
-      <h2
-        class="svc__title reveal"
-        id="svc-title"
-        style="--reveal-delay:.12s"
-      >
-        Soluciones tecnológicas que hacen <span class="svc__title-accent text-gradient text-gradient--light"
-          >crecer tu negocio</span
-        >
-      </h2>
-      <p
-        class="svc__lead reveal"
-        style="--reveal-delay:.2s"
-      >
-        Combinamos estrategia, diseño y desarrollo para crear herramientas
-        digitales hechas a tu medida.
-      </p>
-      <!-- La entrada va en el contenedor: .svc__cta tiene su propia transition -->
-      <div
-        class="reveal"
-        style="--reveal-delay:.28s"
-      >
-      <a
-        class="svc__cta"
-        href={ctaHref}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <svg
-          class="svc__cta-icon"
-          viewBox="0 0 24 24"
-          width="20"
-          height="20"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            fill="currentColor"
-            d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.88 2.39 1 2.56c.12.16 1.74 2.65 4.21 3.72.59.25 1.05.4 1.41.52.59.19 1.13.16 1.56.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"
-          ></path>
-        </svg>
-        <span>Cotizar mi proyecto</span>
-        <svg
-          class="svc__cta-arrow"
-          viewBox="0 0 20 20"
-          width="18"
-          height="18"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            d="M7.5 5 12.5 10l-5 5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"></path>
-        </svg>
-        <span class="sr-only">(se abre en una pestaña nueva)</span>
-      </a>
-      </div>
-    </header>
+<section class="svc" id="servicios" aria-labelledby="svc-title">
+  <div class="svc__sheet">
+    <div class="container svc__inner">
+      <header class="svc__intro">
+        <!-- Misma etiqueta que las demás secciones (variante de fondo oscuro) -->
+        <p class="section-tag svc__tag reveal" style="--reveal-delay:.04s">
+          ¿Qué ofrecemos?
+        </p>
+        <h2 class="svc__title reveal" id="svc-title" style="--reveal-delay:.12s">
+          Tecnología que impulsa <br class="svc__br" />tus ideas y transforma
+          <span class="svc__title-accent text-gradient">tu forma de trabajar</span>
+        </h2>
+        <p class="svc__lead reveal" style="--reveal-delay:.2s">
+          Diseñamos, desarrollamos y mantenemos las herramientas que tu negocio
+          necesita para vender más y trabajar menos, desde tu primera página
+          web hasta la automatización de tus procesos.
+        </p>
+        <div class="svc__actions reveal" style="--reveal-delay:.28s">
+          <Button href={ctaHref} target="_blank" rel="noopener noreferrer">
+            Cuéntanos tu proyecto<span class="sr-only"> (se abre WhatsApp en una pestaña nueva)</span>
+          </Button>
+          <!-- TODO: confirmar que el tiempo de respuesta y la asesoría sin costo son reales -->
+          <p class="svc__note">
+            Respuesta en menos de 24&nbsp;h · Primera asesoría sin costo
+          </p>
+        </div>
+      </header>
 
-    <ol class="svc__list" role="list">
-      {
-        items.map((service) => (
-          <li
-            class="svc-item reveal"
-            id={service.id}
-          >
-            <article
-              class:list={[
-                "svc-item__card",
-                { "svc-item__card--linked": service.detailHref },
-              ]}
-              aria-labelledby={`${service.id}-title`}
-            >
-              <div class="svc-item__head">
-                <span class="svc-item__number" aria-hidden="true">
+      <ol class="svc__list" role="list" data-svc-list>
+        {
+          items.map((service) => (
+            <li class="svc-item" id={service.id} style={`--i:${service.index}`}>
+              <article class="svc-card" aria-labelledby={`${service.id}-title`}>
+                <span
+                  class="svc-card__icon"
+                  style={`--icon-bg:${service.color}`}
+                  aria-hidden="true"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    focusable="false"
+                    set:html={icons[service.icon]}
+                  />
+                </span>
+                <span class="svc-card__number" aria-hidden="true">
                   {service.number}
                 </span>
-                <h3 class="svc-item__title" id={`${service.id}-title`}>
-                  {service.detailHref ? (
-                    <a class="svc-item__link" href={service.detailHref}>
-                      {service.title}
-                    </a>
-                  ) : (
-                    service.title
-                  )}
+                <h3 class="svc-card__title" id={`${service.id}-title`}>
+                  {service.title}
                 </h3>
-              </div>
-
-              <div class="svc-item__media">
-                {service.picture ? (
-                  <Picture
-                    src={service.picture}
-                    alt={service.imageAlt}
-                    formats={["avif", "webp"]}
-                    widths={[400, 640, 880, 1200, 1600]}
-                    sizes="(min-width: 1408px) 596px, (min-width: 901px) calc(50vw - 90px), calc(100vw - 40px)"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : (
-                  <div class="svc-item__placeholder" aria-hidden="true">
-                    <span class="svc-item__placeholder-number">
-                      {service.number}
-                    </span>
-                    <span class="svc-item__placeholder-title">
-                      {service.title}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <p class="svc-item__desc">{service.description}</p>
-
-              {service.priceFrom && (
-                <p class="svc-item__price">
-                  Desde <strong>{service.priceFrom}</strong>
-                </p>
-              )}
-
-              <ul class="svc-item__chips" aria-label="Incluye">
-                {service.chips.map((chip) => (
-                  <li class="svc-chip">{chip}</li>
-                ))}
-              </ul>
-            </article>
-          </li>
-        ))
-      }
-    </ol>
+                <p class="svc-card__desc">{service.description}</p>
+                <ul class="svc-card__chips" aria-label="Incluye">
+                  {service.chips.map((chip) => (
+                    <li class="svc-chip">{chip}</li>
+                  ))}
+                </ul>
+              </article>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
   </div>
 </section>
 
 <style>
   .svc {
-    /* Paleta propia de la sección (no toca las variables globales). */
-    --svc-bg: #f6f7fb;
-    --svc-text: #0b1020;
-    --svc-muted: #475569;
-    --svc-accent: var(--color-primary, #1b56fd);
-    --svc-accent-strong: #133db4;
-    --svc-chip-text: #1e293b;
-    --svc-chip-border: #cfd7e5;
-    --svc-chip-hover-bg: #e8eefc;
+    --svc-bg: #000;
+    --svc-card: #0b0d10;
+    --svc-border: rgb(255 255 255 / 0.08);
+    --svc-muted: #a1a7b3;
+    --svc-accent: #1b56fd;
+    /* Última línea del título: degradado de la marca pedido para esta sección */
+    --text-gradient: linear-gradient(90deg, #1b56fd 0%, #24bcfd 100%);
 
-    /* Fondo claro de borde a borde; corte recto con las secciones oscuras. */
+    /* Apilado: top de la 1.ª tarjeta (igual que la columna fija) + paso */
+    --stack-top: clamp(24px, 8vh, 72px);
+    --stack-step: 20px;
+    --stack-gap: 24px;
+
+    /* Debajo de las esquinas redondeadas se ve el fondo claro de la
+       sección anterior: la hoja negra "sube" sobre ella, sin corte recto. */
     position: relative;
-    background: var(--svc-bg);
-    color: var(--svc-text);
+    background: var(--color-bg-light);
+    color: var(--color-text);
     scroll-margin-top: clamp(72px, 14vw, 120px);
   }
 
+  .svc__sheet {
+    background: var(--svc-bg);
+    border-radius: clamp(24px, 4vw, 48px) clamp(24px, 4vw, 48px) 0 0;
+  }
+
   .svc__inner {
-    padding-block: clamp(56px, 9vw, 120px);
+    padding-block: clamp(64px, 9vw, 128px) clamp(56px, 8vw, 112px);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(32px, 6vw, 88px);
@@ -214,124 +150,123 @@ const ctaHref = whatsappUrl(
   /* ---------- Columna izquierda (sticky) ---------- */
   .svc__intro {
     position: sticky;
-    top: clamp(24px, 8vh, 72px);
+    top: var(--stack-top);
     display: grid;
     justify-items: start;
-    gap: clamp(14px, 2vh, 20px);
   }
 
-  /* Misma etiqueta que el resto de secciones (.section-tag); solo el
-     color del texto cambia por el fondo claro, como en Projects. */
+  /* Etiqueta: estilo global .section-tag sin cambios; solo su margen */
   .svc__tag {
     margin: 0;
-    color: var(--svc-text);
-    opacity: 1;
   }
 
+  /* Mismos tokens que los h2 de las demás secciones (p. ej. .svc__title) */
   .svc__title {
-    margin: 0;
+    margin: 16px 0 0;
     font-size: var(--text-h2);
     font-weight: 600;
     line-height: var(--leading-heading);
     letter-spacing: var(--tracking-h2);
-    text-wrap: balance;
+  }
+
+  .svc__title-accent {
+    display: block;
   }
 
   .svc__lead {
-    margin: 0;
-    max-width: 44ch;
+    margin: 20px 0 0;
+    max-width: 540px;
     font-size: var(--text-lead);
     line-height: var(--leading-body);
     color: var(--svc-muted);
   }
 
-  .svc__cta {
-    position: relative;
-    isolation: isolate;
-    margin-top: clamp(4px, 1vh, 10px);
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 20px 14px 18px;
-    border-radius: 999px;
-    background: linear-gradient(
-      90deg,
-      var(--svc-accent) 0%,
-      var(--svc-accent-strong) 100%
-    );
-    color: #fff;
-    font-weight: 500;
-    font-size: var(--text-body);
-    line-height: 1.2;
-    text-decoration: none;
-    box-shadow: 0 4px 12px rgb(27 86 253 / 0.25);
-    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  .svc__actions {
+    margin-top: 32px;
+    display: grid;
+    justify-items: start;
+    gap: 12px;
   }
 
-  /* Sombra extra en hover animada solo con opacity. */
-  .svc__cta::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    box-shadow: 0 14px 30px rgb(27 86 253 / 0.35);
-    opacity: 0;
-    transition: opacity 0.25s ease;
+  .svc__note {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+    /* Gris más apagado que el párrafo; #7c8391 sobre negro da 5:1 (AA) */
+    color: #7c8391;
   }
 
-  .svc__cta-icon,
-  .svc__cta-arrow {
-    flex: none;
-  }
-
-  .svc__cta-arrow {
-    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  .svc__cta:hover,
-  .svc__cta:focus-visible {
-    transform: translateY(-2px);
-  }
-
-  .svc__cta:hover::after,
-  .svc__cta:focus-visible::after {
-    opacity: 1;
-  }
-
-  .svc__cta:hover .svc__cta-arrow,
-  .svc__cta:focus-visible .svc__cta-arrow {
-    transform: translateX(3px);
-  }
-
-  .svc__cta:focus-visible {
-    outline: 3px solid var(--svc-accent);
-    outline-offset: 3px;
-  }
-
-  /* ---------- Columna derecha ---------- */
-  /* Espacio amplio entre servicios: flujo continuo, sin cajas. */
+  /* ---------- Tarjetas ---------- */
   .svc__list {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: clamp(72px, 9vw, 128px);
+    /* Mismo alto en todas: al apilarse, la de atrás no asoma por debajo */
+    grid-auto-rows: 1fr;
+    gap: var(--stack-gap);
   }
 
-  .svc-item__card {
+  .svc-item {
+    display: grid;
+    scroll-margin-top: var(--stack-top);
+  }
+
+  .svc-card {
     position: relative;
     display: grid;
-    gap: clamp(16px, 2vw, 22px);
+    /* Las etiquetas van al pie: el alto extra (filas iguales) queda en medio */
+    grid-template-rows: auto auto auto auto 1fr;
+    justify-items: start;
+    padding: clamp(24px, 3vw, 40px);
+    border: 1px solid var(--svc-border);
+    border-radius: 16px;
+    background: var(--svc-card);
+    transform-origin: 50% 0;
   }
 
-  /* Número pequeño encima del título. */
-  .svc-item__head {
+  /* Velo que oscurece la tarjeta cuando otra la cubre */
+  .svc-card::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Borde y resplandor interno de hover (solo opacity) */
+  .svc-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 1px solid rgb(27 86 253 / 0.55);
+    box-shadow: inset 0 0 48px rgb(27 86 253 / 0.12);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .svc-card:hover::before {
+      opacity: 1;
+    }
+  }
+
+  .svc-card__icon {
     display: grid;
-    gap: 8px;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--icon-bg);
+    color: #fff;
   }
 
-  .svc-item__number {
+  .svc-card__number {
+    margin-top: 20px;
     font-size: var(--text-small);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -339,108 +274,27 @@ const ctaHref = whatsappUrl(
     color: var(--svc-accent);
   }
 
-  .svc-item__title {
-    margin: 0;
-    font-size: var(--text-h3);
-    font-weight: 600;
+  .svc-card__title {
+    margin: 6px 0 0;
+    font-size: var(--text-h3-lg);
+    font-weight: 500;
     line-height: var(--leading-snug);
     letter-spacing: var(--tracking-h3);
+    color: #fff;
   }
 
-  /* Preparado para cuando cada servicio tenga página propia:
-     el enlace del título cubre toda la tarjeta. */
-  .svc-item__link {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .svc-item__link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-  }
-
-  .svc-item__link:focus-visible {
-    outline: none;
-  }
-
-  .svc-item__card--linked:focus-within {
-    outline: 3px solid var(--svc-accent);
-    outline-offset: 8px;
-    border-radius: 12px;
-  }
-
-  .svc-item__media {
-    /* 16:9 fijo; en pantallas bajas (horizontal) no supera el 70% del alto */
-    width: min(100%, 70svh * 16 / 9);
-    aspect-ratio: 16 / 9;
-    border-radius: 16px;
-    overflow: hidden;
-    background: #e8eefc;
-  }
-
-  .svc-item__media :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .svc-item__placeholder {
-    position: relative;
-    height: 100%;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 6px;
-    padding: 24px;
-    text-align: center;
-    background:
-      radial-gradient(
-        120% 90% at 100% 0%,
-        rgb(27 86 253 / 0.14),
-        transparent 60%
-      ),
-      radial-gradient(circle, rgb(27 86 253 / 0.16) 1px, transparent 1.5px) 0
-        0 / 18px 18px,
-      #e8eefc;
-  }
-
-  .svc-item__placeholder-number {
-    font-size: var(--text-display);
-    font-weight: 700;
-    line-height: 1;
-    color: rgb(27 86 253 / 0.22);
-  }
-
-  .svc-item__placeholder-title {
-    font-size: var(--text-body);
-    font-weight: 500;
-    color: #334155;
-  }
-
-  .svc-item__desc {
-    margin: 0;
+  .svc-card__desc {
+    margin: 12px 0 0;
+    max-width: 56ch;
     font-size: var(--text-body);
     line-height: var(--leading-body);
     color: var(--svc-muted);
   }
 
-  .svc-item__price {
-    margin: 0;
-    font-size: var(--text-body);
-    color: var(--svc-muted);
-  }
-
-  .svc-item__price strong {
-    font-weight: 600;
-    color: var(--svc-text);
-  }
-
-  .svc-item__chips {
+  .svc-card__chips {
+    align-self: end;
     list-style: none;
-    margin: 0;
+    margin: 24px 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
@@ -448,59 +302,83 @@ const ctaHref = whatsappUrl(
   }
 
   .svc-chip {
-    position: relative;
-    isolation: isolate;
-    padding: 7px 14px;
-    border: 1px solid var(--svc-chip-border);
+    padding: 6px 12px;
+    border: 1px solid rgb(255 255 255 / 0.1);
     border-radius: 999px;
-    background: transparent;
     font-size: var(--text-small);
     letter-spacing: var(--tracking-small);
     line-height: var(--leading-snug);
-    color: var(--svc-chip-text);
-    transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+    color: var(--svc-muted);
   }
 
-  /* Tinte de hover animado solo con opacity. */
-  .svc-chip::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    z-index: -1;
-    border: 1px solid rgb(27 86 253 / 0.45);
-    border-radius: inherit;
-    background: var(--svc-chip-hover-bg);
-    opacity: 0;
-    transition: opacity 0.2s ease;
-  }
-
-  .svc-chip:hover {
-    transform: translateY(-2px);
-  }
-
-  .svc-chip:hover::before {
-    opacity: 1;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .svc__cta,
-    .svc__cta-arrow,
-    .svc-chip {
-      transition: none;
+  /* ---------- Apilado (solo con movimiento permitido) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .svc__list {
+      /* Espacio extra al final: la pila completa se sostiene un momento */
+      padding-bottom: clamp(32px, 8vh, 96px);
+      view-timeline: --svc-list block;
     }
 
-    .svc__cta:hover,
-    .svc__cta:focus-visible,
-    .svc__cta:hover .svc__cta-arrow,
-    .svc__cta:focus-visible .svc__cta-arrow,
-    .svc-chip:hover {
-      transform: none;
+    .svc-item {
+      position: sticky;
+      top: calc(var(--stack-top) + var(--i) * var(--stack-step));
+    }
+
+    /* Scroll-driven: rangos en px que calcula el script (--svc-start/end) */
+    .svc__list.is-stack-sda .svc-item:not(:last-child) .svc-card,
+    .svc__list.is-stack-sda .svc-item:not(:last-child) .svc-card::after {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --svc-list;
+      animation-range: cover var(--svc-start) cover var(--svc-end);
+    }
+
+    .svc__list.is-stack-sda .svc-item:not(:last-child) .svc-card {
+      animation-name: svc-recede;
+    }
+
+    .svc__list.is-stack-sda .svc-item:not(:last-child) .svc-card::after {
+      animation-name: svc-dim;
+    }
+
+    /* Respaldo con IntersectionObserver */
+    .svc__list.is-stack-io .svc-card {
+      transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .svc__list.is-stack-io .svc-card::after {
+      transition: opacity 0.5s ease;
+    }
+
+    .svc__list.is-stack-io .svc-card.is-covered {
+      scale: 0.96;
+    }
+
+    .svc__list.is-stack-io .svc-card.is-covered::after {
+      opacity: 0.45;
+    }
+  }
+
+  @keyframes svc-recede {
+    from {
+      scale: 1;
+    }
+    to {
+      scale: 0.96;
+    }
+  }
+
+  @keyframes svc-dim {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 0.45;
     }
   }
 
   /* ---------- Móvil / tablet ---------- */
-  /* Pantallas bajas (p. ej. horizontal): sin sticky para no cortar el
-     título ni el botón. La columna mide hasta ~480px + 72px de top. */
   @media (min-width: 901px) and (max-height: 600px) {
     .svc__intro {
       position: static;
@@ -508,54 +386,43 @@ const ctaHref = whatsappUrl(
   }
 
   @media (max-width: 900px) {
+    .svc {
+      --stack-top: 16px;
+      --stack-step: 12px;
+      --stack-gap: 16px;
+    }
+
     .svc__inner {
       grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
     }
 
     .svc__intro {
       position: static;
     }
-  }
 
-  /* Móvil y tablet vertical (< 768px): los servicios pasan a un carrusel
-     horizontal con scroll-snap (antes, ~2.900px de alto). Cada tarjeta
-     ocupa ~85% del ancho para que asome la siguiente. */
-  @media (max-width: 767px) {
-    .svc__list {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 85%;
-      gap: 16px;
-      margin-inline: calc(-1 * var(--gutter));
-      padding-inline: var(--gutter);
-      padding-bottom: 12px;
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: var(--gutter);
-      scrollbar-width: thin;
-    }
-
-    .svc-item {
-      scroll-snap-align: start;
-    }
-
-    /* Las tarjetas fuera de pantalla (a la derecha) nunca "entran" en el
-       viewport: sin estado previo atenuado dentro del carrusel. */
-    :global(.js-reveal) .svc-item.reveal:not(.is-in) {
-      opacity: 1;
-      translate: none;
-    }
-
-    .svc-item__card {
-      gap: 14px;
+    /* En móvil el título fluye sin cortes forzados */
+    .svc__br {
+      display: none;
     }
   }
 
   @media (max-width: 480px) {
-    .svc__cta {
+    .svc__actions,
+    .svc__actions :global(.ui-btn) {
       width: 100%;
+    }
+
+    .svc__actions :global(.ui-btn) {
       justify-content: center;
+    }
+
+    .svc-card__number {
+      margin-top: 16px;
+    }
+
+    .svc-card__chips {
+      margin-top: 20px;
     }
   }
 
@@ -571,3 +438,68 @@ const ctaHref = whatsappUrl(
     border: 0;
   }
 </style>
+
+<script>
+  /**
+   * Apilado de tarjetas. Mide una vez (y al cambiar de tamaño) dónde se
+   * fija cada tarjeta y en qué tramo de scroll la siguiente la cubre:
+   * de que la siguiente empieza a taparla a que se fija en su sitio.
+   */
+  const list = document.querySelector<HTMLElement>("[data-svc-list]");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (list && !reduced.matches) {
+    const items = [...list.querySelectorAll<HTMLElement>(":scope > .svc-item")];
+    const cards = items.map((li) => li.querySelector<HTMLElement>(".svc-card")!);
+    const sda = CSS.supports("animation-timeline: view()");
+    let observers: IntersectionObserver[] = [];
+
+    const measure = () => {
+      const vh = window.innerHeight;
+      const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+      const tops = items.map((li) => parseFloat(getComputedStyle(li).top) || 0);
+      const heights = items.map((li) => li.offsetHeight);
+      // Posición natural (sin sticky) de cada tarjeta dentro de la lista
+      const offsets: number[] = [];
+      heights.reduce((acc, h, i) => ((offsets[i] = acc), acc + h + gap), 0);
+
+      if (sda) {
+        // "cover 0" = el borde superior de la lista toca el fondo de la pantalla
+        for (let i = 0; i < items.length - 1; i++) {
+          const start = offsets[i] + gap - tops[i] + vh;
+          const end = Math.max(start + 1, offsets[i + 1] - tops[i + 1] + vh);
+          cards[i].style.setProperty("--svc-start", `${start}px`);
+          cards[i].style.setProperty("--svc-end", `${end}px`);
+        }
+        list.classList.add("is-stack-sda");
+        return;
+      }
+
+      for (const io of observers) io.disconnect();
+      observers = [];
+      for (let i = 0; i < items.length - 1; i++) {
+        // Franja superior de la pantalla hasta la mitad de la tarjeta i:
+        // cuando la siguiente entra en ella, la tarjeta i queda cubierta.
+        const limit = tops[i] + heights[i] / 2;
+        const io = new IntersectionObserver(
+          ([entry]) => {
+            cards[i].classList.toggle("is-covered", entry.boundingClientRect.top < limit);
+          },
+          { rootMargin: `0px 0px ${-(vh - limit)}px 0px` },
+        );
+        io.observe(items[i + 1]);
+        observers.push(io);
+      }
+      list.classList.add("is-stack-io");
+    };
+
+    measure();
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    new ResizeObserver(schedule).observe(list);
+    window.addEventListener("resize", schedule, { passive: true });
+  }
+</script>

@@ -66,39 +66,29 @@ export const featuredServices = [
 ] as const;
 
 /* ------------------------------------------------------------------------ */
-/* Servicios del estudio (fuente única para ServicesScroll y el header).    */
-/* `featuredServices` de arriba solo lo usa Services.astro (/servicios) y   */
-/* se elimina cuando se rediseñe esa página.                                */
+/* Servicios del estudio: fuente única para la sección de servicios del     */
+/* inicio (ServicesScroll.astro), el dropdown del header y el formulario    */
+/* de contacto. `featuredServices` de arriba solo lo usa Services.astro     */
+/* (/servicios) y se elimina cuando se rediseñe esa página.                 */
 /* ------------------------------------------------------------------------ */
 
+/** Ícono lineal (Lucide) de la tarjeta; ver ServicesScroll.astro. */
+export type StudioServiceIcon = 'monitor' | 'dashboard' | 'bot' | 'search' | 'headset';
+
 export interface StudioService {
-  /** Ancla en el inicio (/#id) y futuro slug de su página propia. */
+  /** Ancla de la tarjeta en el inicio (/#id). */
   id: string;
   title: string;
   description: string;
   chips: readonly string[];
-  /**
-   * Ruta de la imagen. Basta con guardar un archivo con ese nombre en
-   * src/assets/services/ (vale .webp, .jpg, .png o .avif con el mismo nombre
-   * base) y se sirve automáticamente con <Picture> en AVIF/WebP.
-   * Mientras no exista, se muestra un espacio provisional 16:9.
-   * Exportar a 1920×1080 px (16:9), WebP o JPG calidad ~80, idealmente
-   * < 400 KB. Nada se recorta (la proporción es la misma en todos los
-   * tamaños), pero deja ~4% de margen en los bordes por las esquinas
-   * redondeadas.
-   */
-  image: string;
-  imageAlt: string;
-  /** Precio orientativo ("Desde $…"). Vacío: no se muestra. */
-  priceFrom?: string;
-  /** Página de detalle. Si se define, el título de la tarjeta se vuelve enlace. */
-  detailHref?: string;
+  icon: StudioServiceIcon;
+  /** Color sólido del cuadrado del ícono (familia de la marca). */
+  color: string;
   /** Datos del dropdown "Servicios" del header. */
   menu: {
     description: string;
     /** Nombre del ícono (ver components/ui/icons.ts). */
     icon: string;
-    href: string;
   };
 }
 
@@ -107,60 +97,65 @@ export const studioServices: readonly StudioService[] = [
     id: 'sitios-web',
     title: 'Sitios web y tiendas en línea',
     description:
-      'Sitios corporativos, landing pages y tiendas en línea diseñados a medida. Rápidos, adaptables a cualquier pantalla y pensados para convertir visitas en clientes.',
-    chips: ['Diseño a medida', 'Landing pages de conversión', 'Tiendas en línea', 'Velocidad de carga'],
-    image: 'src/assets/services/01-sitios-web.webp',
-    imageAlt: 'Sitio web diseñado por el estudio',
-    priceFrom: '', // TODO: precio orientativo, p. ej. '$300'
+      'Sitios corporativos, landing pages y tiendas en línea diseñados a tu medida. Rápidos, adaptables a cualquier pantalla y pensados para convertir visitas en clientes.',
+    chips: ['Diseño a medida', 'Landing pages', 'E-commerce', 'Alta velocidad'],
+    icon: 'monitor',
+    color: '#1B56FD',
     menu: {
       description: 'Sitios, landing pages y tiendas rápidas, hechas a medida.',
       icon: 'language',
-      href: '/paginas-web-ambato',
     },
   },
   {
     id: 'aplicaciones-web',
     title: 'Aplicaciones web y micro apps',
     description:
-      'Desarrollamos herramientas a la medida de tu negocio: sistemas internos, paneles de administración y apps que resuelven un problema concreto, sin pagar por software que no necesitas.',
-    chips: ['Micro apps a medida', 'Paneles administrativos', 'Apps web (PWA)', 'Integración con APIs'],
-    image: 'src/assets/services/02-aplicaciones-web.webp',
-    imageAlt: 'Aplicación web desarrollada por el estudio',
-    priceFrom: '', // TODO: precio orientativo, p. ej. '$300'
+      'Sistemas internos, paneles de administración y apps que resuelven un problema concreto de tu negocio, sin pagar por software que no necesitas.',
+    chips: ['Micro apps', 'Paneles administrativos', 'Apps web (PWA)', 'Integración con APIs'],
+    icon: 'dashboard',
+    color: '#24bcfd',
     menu: {
       description: 'Sistemas internos y herramientas hechas para tu negocio.',
       icon: 'widgets',
-      href: '/#aplicaciones-web',
     },
   },
   {
     id: 'automatizaciones-chatbots',
     title: 'Automatizaciones y chatbots con IA',
     description:
-      'Automatizamos las tareas repetitivas de tu negocio y creamos asistentes que atienden a tus clientes 24/7 en WhatsApp y en tu web. Respuestas al instante, procesos que se hacen solos y menos trabajo manual.',
-    chips: ['Chatbots para WhatsApp', 'Asistentes con IA', 'Flujos de trabajo automáticos', 'Integración entre herramientas'],
-    image: 'src/assets/services/03-automatizaciones-chatbots.webp',
-    imageAlt: 'Chatbot con IA atendiendo a un cliente por WhatsApp junto a un flujo de trabajo automatizado',
-    priceFrom: '', // TODO: precio orientativo, p. ej. '$300'
+      'Asistentes que atienden a tus clientes 24/7 en WhatsApp y en tu web, y flujos que hacen solas las tareas repetitivas. Respuestas al instante y menos trabajo manual.',
+    chips: ['Chatbots para WhatsApp', 'Asistentes con IA', 'Flujos automáticos', 'Integraciones'],
+    icon: 'bot',
+    color: '#133DB4',
     menu: {
       description: 'Procesos que se hacen solos y asistentes que atienden 24/7.',
       icon: 'smart_toy',
-      href: '/#automatizaciones-chatbots',
     },
   },
   {
-    id: 'correo-seo',
-    title: 'Correo empresarial y posicionamiento SEO',
+    id: 'seo',
+    title: 'SEO y presencia en Google',
     description:
-      'Configuramos tu dominio y correos con el nombre de tu marca, y optimizamos tu sitio para que tus clientes te encuentren en Google. Una imagen profesional desde el primer contacto.',
-    chips: ['Correos con tu dominio', 'Configuración y migración', 'SEO local y técnico', 'Google Business Profile'],
-    image: 'src/assets/services/04-correo-seo.webp',
-    imageAlt: 'Correo con el dominio de la marca y resultados de búsqueda en Google',
-    priceFrom: '', // TODO: precio orientativo, p. ej. '$300'
+      'Optimizamos tu sitio y tu perfil de empresa para que te encuentren cuando buscan lo que ofreces, empezando por tu ciudad.',
+    chips: ['SEO local', 'SEO técnico', 'Google Business Profile', 'Analítica'],
+    icon: 'search',
+    color: '#3B82F6',
     menu: {
-      description: 'Correos con tu dominio y un sitio que aparece en Google.',
-      icon: 'mail',
-      href: '/#correo-seo',
+      description: 'Que te encuentren en Google, empezando por tu ciudad.',
+      icon: 'trending_up',
+    },
+  },
+  {
+    id: 'soporte-tecnico',
+    title: 'Soporte técnico virtual',
+    description:
+      'Nos encargamos de la parte técnica para que tú te enfoques en tu negocio: correos con tu dominio, dominios y hosting, publicación de proyectos y mantenimiento, todo de forma remota.',
+    chips: ['Correos con tu dominio', 'Dominios y DNS', 'Hosting y despliegue', 'Mantenimiento'],
+    icon: 'headset',
+    color: '#0EA5E9',
+    menu: {
+      description: 'Correos, dominios, hosting y mantenimiento, de forma remota.',
+      icon: 'support_agent',
     },
   },
 ];

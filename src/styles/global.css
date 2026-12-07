@@ -28,6 +28,10 @@ body {
   --color-bg: #000000;
   --color-text: #f1f5f9;
   --color-primary: #1b56fd;
+  /* Secciones claras (misión, fondo bajo la hoja de servicios) */
+  --color-bg-light: #f6f7fb;
+  --color-text-dark: #0b1020;        /* títulos: 18,4:1 sobre --color-bg-light */
+  --color-text-muted-light: #475569; /* párrafos: 7,1:1 sobre --color-bg-light */
   --color-primary-dark: #1b56fd;
   --border: rgba(255, 255, 255, .15);
   --surface: #121826;
@@ -50,6 +54,7 @@ body {
   --text-h1: clamp(2.25rem, 1.7rem + 1.8vw, 3.25rem);        /* h1 de páginas internas: 36 → 52px */
   --text-h2: clamp(2rem, 1.6rem + 1.6vw, 2.875rem);          /* títulos de sección: 32 → 46px */
   --text-h3: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);       /* títulos de tarjeta: 18 → 22px */
+  --text-h3-lg: clamp(1.375rem, 1.15rem + 0.75vw, 1.75rem);  /* títulos de tarjeta grande (Servicios 2): 22 → 28px */
   --text-lead: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);       /* subtítulos de sección: 16.4 → 18px */
   --text-body: 1rem;                                          /* textos de tarjeta, listas, botones: 16px */
   --text-small: 0.875rem;                                     /* chips y etiquetas: 14px */
@@ -162,20 +167,6 @@ body {
 
 .text-gradient--light {
   background-image: var(--text-gradient-light);
-}
-
-/* === Botones y utilidades globales === */
-.btn {
-  background: var(--color-primary);
-  color: #fff;
-  padding: .5rem 1rem;
-  border-radius: 999px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.btn:hover {
-  background: var(--color-primary-dark);
 }
 
 /* Logo del header (Header.astro completa estos estilos) */
