@@ -1,39 +1,3 @@
-export const mainServices = [
-  {
-    title: 'Diseño web & experiencia de usuario (UI/UX)',
-    summary:
-      'Creamos sitios web visualmente cautivadores y centrados en la experiencia del usuario. Cada interacción refleja tu marca y genera conexión con tu audiencia.',
-    bullets: [
-      'Diseño visual personalizado.',
-      'Interfaz moderna y funcional (UI).',
-      'Experiencias optimizadas para móviles (UX).',
-      'Prototipos y wireframes interactivos.',
-    ],
-  },
-  {
-    title: 'Desarrollo web & sistemas digitales',
-    summary:
-      'Construimos soluciones web sólidas, rápidas y seguras: desde páginas corporativas hasta plataformas personalizadas orientadas al rendimiento.',
-    bullets: [
-      'Sitios autoadministrables (CMS).',
-      'Integración con API, bases de datos y servicios externos.',
-      'Seguridad, mantenimiento y soporte continuo.',
-      'Optimización para rendimiento y SEO técnico.',
-    ],
-  },
-  {
-    title: 'Automatizaciones y chatbots con IA',
-    summary:
-      'Automatizamos las tareas repetitivas de tu negocio y creamos asistentes que atienden a tus clientes 24/7 en WhatsApp y en tu web.',
-    bullets: [
-      'Chatbots para WhatsApp.',
-      'Asistentes con IA.',
-      'Flujos de trabajo automáticos.',
-      'Integración entre herramientas.',
-    ],
-  },
-] as const;
-
 export const featuredServices = [
   {
     title: 'Diseño y Desarrollo de Páginas Web',
@@ -67,8 +31,8 @@ export const featuredServices = [
 
 /* ------------------------------------------------------------------------ */
 /* Servicios del estudio: fuente única para la sección de servicios del     */
-/* inicio (ServicesScroll.astro), el dropdown del header y el formulario    */
-/* de contacto. `featuredServices` de arriba solo lo usa Services.astro     */
+/* inicio (ServicesScroll.astro), el dropdown del header y el footer.       */
+/* `featuredServices` de arriba solo lo usa Services.astro                  */
 /* (/servicios) y se elimina cuando se rediseñe esa página.                 */
 /* ------------------------------------------------------------------------ */
 

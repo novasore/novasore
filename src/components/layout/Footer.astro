@@ -1,114 +1,108 @@
 ---
-import Icon from "../ui/Icon.astro";
+/**
+ * Footer de todas las páginas (#footer): marca con redes, navegación,
+ * servicios y contacto; abajo, derechos y "Hecho en Ambato".
+ * Datos en src/data/footer.ts (y src/config/site.ts).
+ * TODO: enlaces legales (Política de privacidad, Términos) cuando existan
+ * esas páginas; irían en la fila inferior.
+ */
 import { Image } from "astro:assets";
 import { footerData } from "../../data/footer";
+import { site } from "../../config/site";
 import logoLight from "../../assets/logotipo-novasore-claro.png";
 
 const year = new Date().getFullYear();
-const phone = footerData.contact.phone?.trim();
-const phoneHref = phone ? `tel:${phone.replace(/\s+/g, "")}` : null;
+
+/** Íconos de marca (Simple Icons, viewBox 24×24) */
+const socialIcons: Record<string, string> = {
+  instagram: "M7.03.084c-1.277.06-2.149.264-2.911.563-.789.308-1.458.72-2.123 1.388-.665.668-1.075 1.337-1.38 2.127-.296.764-.496 1.637-.552 2.914-.057 1.278-.069 1.688-.063 4.947.006 3.259.02 3.667.083 4.947.061 1.277.264 2.149.563 2.911.308.789.72 1.457 1.388 2.123.668.665 1.337 1.074 2.129 1.38.763.295 1.636.496 2.913.552 1.277.056 1.689.069 4.947.063 3.258-.006 3.668-.021 4.948-.082 1.28-.061 2.147-.265 2.91-.563.789-.309 1.458-.72 2.123-1.389.665-.668 1.075-1.338 1.38-2.129.296-.763.497-1.636.552-2.912.056-1.281.069-1.69.063-4.948-.006-3.258-.021-3.667-.082-4.947-.061-1.28-.264-2.149-.563-2.912-.308-.789-.72-1.457-1.388-2.123C21.298 1.33 20.628.92 19.838.617c-.764-.296-1.636-.497-2.914-.552C15.647.009 15.236-.005 11.977 0 8.718.008 8.31.021 7.03.084m.14 21.693c-1.17-.051-1.805-.245-2.229-.408-.56-.216-.959-.477-1.381-.895-.422-.418-.681-.819-.9-1.378-.165-.423-.363-1.058-.418-2.228-.06-1.265-.072-1.645-.078-4.848-.007-3.204.005-3.583.06-4.848.05-1.17.246-1.805.408-2.228.216-.562.477-.96.895-1.382.419-.422.818-.681 1.378-.9.423-.165 1.058-.361 2.227-.417 1.266-.06 1.645-.072 4.848-.079 3.203-.007 3.584.005 4.85.061 1.17.05 1.805.244 2.228.407.56.216.96.475 1.381.895.422.419.682.818.901 1.379.165.422.361 1.056.417 2.226.06 1.265.074 1.645.08 4.848.006 3.203-.006 3.584-.061 4.848-.051 1.17-.245 1.805-.408 2.229-.216.56-.476.96-.895 1.381-.419.422-.818.681-1.378.9-.423.165-1.058.362-2.226.417-1.266.06-1.645.072-4.85.079-3.204.007-3.582-.006-4.848-.06M16.953 5.586a1.44 1.44 0 1 0 1.437-1.442 1.44 1.44 0 0 0-1.437 1.442M5.839 12.012c.006 3.403 2.77 6.156 6.173 6.149 3.403-.007 6.157-2.77 6.15-6.173-.006-3.403-2.77-6.157-6.173-6.15-3.403.007-6.156 2.771-6.149 6.174M8 12.008a4 4 0 1 1 8.018-.016A4 4 0 0 1 8 12.008",
+  facebook: "M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103.392.052.768.118 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036c-.231-.007-.48-.01-.733-.01-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.673 3.667h-3.246v8.245C19.396 23.238 24 18.179 24 12.044 24 5.417 18.627.044 12 .044S0 5.417 0 12.044c0 5.628 3.874 10.35 9.101 11.647Z",
+  x: "M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z",
+  whatsapp: "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z",
+};
+
+const newTab = { target: "_blank", rel: "noopener noreferrer" };
 ---
 
-<footer class="footer" aria-labelledby="site-footer-heading">
-  <div class="container footer__inner">
-    <div class="footer__main">
-      <div class="footer__contact">
-        <h2
-          id="site-footer-heading"
-          class="footer__heading footer__heading--logo"
-          aria-label={footerData.contact.headline}
-        >
-          <Image src={logoLight} alt={footerData.agency.name} height={36} densities={[1, 2]} />
-        </h2>
-        <address>
-          {footerData.contact.addressLines.map((line) => <span>{line}</span>)}
-          {phone && phoneHref && <a href={phoneHref}>{phone}</a>}
-          <span>{footerData.contact.serviceArea}</span>
-        </address>
-      </div>
+<footer class="footer" id="footer" aria-labelledby="footer-title">
+  <h2 class="sr-only" id="footer-title">Información de {site.name}</h2>
 
-      <div class="footer__about">
-        <h3>Sobre {footerData.agency.name}</h3>
-        <p>{footerData.agency.description}</p>
-        <a
-          class="footer__whatsapp tap"
-          href={footerData.contact.whatsappLink}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Icon name="chat" />
-          Escríbenos por WhatsApp
+  <div class="container container--medium">
+    <div class="footer__grid">
+      <!-- 1. Marca -->
+      <div class="footer__brand">
+        <a href="/" class="footer__logo" aria-label={`${site.name}, ir al inicio`}>
+          <Image src={logoLight} alt="" height={36} densities={[1, 2]} />
         </a>
-      </div>
-
-      <div class="footer__cta">
-        <div
-          class="footer__social footer__social--cta"
-          aria-label="Redes sociales"
-        >
+        <p class="footer__desc">{footerData.description}</p>
+        <ul class="footer__social" role="list" aria-label="Redes sociales">
           {
             footerData.socialLinks.map((social) => (
-              <a
-                class="footer__social-link tap"
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${footerData.agency.name} en ${social.label}`}
-              >
-                <span class="footer__social-icon" aria-hidden="true">
-                  {(() => {
-                    switch (social.icon) {
-                      case "whatsapp":
-                        return (
-                          <svg viewBox="0 0 24 24">
-                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
-                          </svg>
-                        );
-                      case "instagram":
-                        return (
-                          <svg viewBox="0 0 24 24">
-                            <path d="M7.03.084c-1.277.06-2.149.264-2.911.563-.789.308-1.458.72-2.123 1.388-.665.668-1.075 1.337-1.38 2.127-.296.764-.496 1.637-.552 2.914-.057 1.278-.069 1.688-.063 4.947.006 3.259.02 3.667.083 4.947.061 1.277.264 2.149.563 2.911.308.789.72 1.457 1.388 2.123.668.665 1.337 1.074 2.129 1.38.763.295 1.636.496 2.913.552 1.277.056 1.689.069 4.947.063 3.258-.006 3.668-.021 4.948-.082 1.28-.061 2.147-.265 2.91-.563.789-.309 1.458-.72 2.123-1.389.665-.668 1.075-1.338 1.38-2.129.296-.763.497-1.636.552-2.912.056-1.281.069-1.69.063-4.948-.006-3.258-.021-3.667-.082-4.947-.061-1.28-.264-2.149-.563-2.912-.308-.789-.72-1.457-1.388-2.123C21.298 1.33 20.628.92 19.838.617c-.764-.296-1.636-.497-2.914-.552C15.647.009 15.236-.005 11.977 0 8.718.008 8.31.021 7.03.084m.14 21.693c-1.17-.051-1.805-.245-2.229-.408-.56-.216-.959-.477-1.381-.895-.422-.418-.681-.819-.9-1.378-.165-.423-.363-1.058-.418-2.228-.06-1.265-.072-1.645-.078-4.848-.007-3.204.005-3.583.06-4.848.05-1.17.246-1.805.408-2.228.216-.562.477-.96.895-1.382.419-.422.818-.681 1.378-.9.423-.165 1.058-.361 2.227-.417 1.266-.06 1.645-.072 4.848-.079 3.203-.007 3.584.005 4.85.061 1.17.05 1.805.244 2.228.407.56.216.96.475 1.381.895.422.419.682.818.901 1.379.165.422.361 1.056.417 2.226.06 1.265.074 1.645.08 4.848.006 3.203-.006 3.584-.061 4.848-.051 1.17-.245 1.805-.408 2.229-.216.56-.476.96-.895 1.381-.419.422-.818.681-1.378.9-.423.165-1.058.362-2.226.417-1.266.06-1.645.072-4.85.079-3.204.007-3.582-.006-4.848-.06M16.953 5.586a1.44 1.44 0 1 0 1.437-1.442 1.44 1.44 0 0 0-1.437 1.442M5.839 12.012c.006 3.403 2.77 6.156 6.173 6.149 3.403-.007 6.157-2.77 6.15-6.173-.006-3.403-2.77-6.157-6.173-6.15-3.403.007-6.156 2.771-6.149 6.174M8 12.008a4 4 0 1 1 8.018-.016A4 4 0 0 1 8 12.008" />
-                          </svg>
-                        );
-                      case "facebook":
-                        return (
-                          <svg viewBox="0 0 24 24">
-                            <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103.392.052.768.118 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036c-.231-.007-.48-.01-.733-.01-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.673 3.667h-3.246v8.245C19.396 23.238 24 18.179 24 12.044 24 5.417 18.627.044 12 .044S0 5.417 0 12.044c0 5.628 3.874 10.35 9.101 11.647Z" />
-                          </svg>
-                        );
-                      case "x":
-                        return (
-                          <svg viewBox="0 0 24 24">
-                            <path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" />
-                          </svg>
-                        );
-                      default:
-                        return null;
-                    }
-                  })()}
-                </span>
-              </a>
+              <li>
+                <a
+                  class="footer__social-link tap"
+                  href={social.href}
+                  {...newTab}
+                  aria-label={`${site.name} en ${social.label} (se abre en una pestaña nueva)`}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d={socialIcons[social.icon]} />
+                  </svg>
+                </a>
+              </li>
             ))
           }
-        </div>
-        <a class="footer__btn footer__btn--ghost tap" href="/contacto">
-          Agenda una reunión
-        </a>
+        </ul>
+      </div>
+
+      <!-- 2. Navegación -->
+      <nav class="footer__col" aria-labelledby="footer-nav-title">
+        <h3 class="footer__title" id="footer-nav-title">Navegación</h3>
+        <ul class="footer__list" role="list">
+          {
+            footerData.navLinks.map((link) => (
+              <li>
+                <a class="footer__link" href={link.href}>{link.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <!-- 3. Servicios -->
+      <nav class="footer__col" aria-labelledby="footer-services-title">
+        <h3 class="footer__title" id="footer-services-title">Servicios</h3>
+        <ul class="footer__list" role="list">
+          {
+            footerData.serviceLinks.map((link) => (
+              <li>
+                <a class="footer__link" href={link.href}>{link.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <!-- 4. Contacto -->
+      <div class="footer__col">
+        <h3 class="footer__title">Contacto</h3>
+        <address class="footer__list">
+          <a class="footer__link" href={footerData.contact.whatsapp.href} {...newTab}>
+            WhatsApp {footerData.contact.whatsapp.label}<span class="sr-only">
+              (se abre en una pestaña nueva)</span
+            >
+          </a>
+          <a class="footer__link" href={`mailto:${footerData.contact.email}`}>
+            {footerData.contact.email}
+          </a>
+          {footerData.contact.lines.map((line) => <span>{line}</span>)}
+        </address>
       </div>
     </div>
 
     <div class="footer__bottom">
-      <p class="footer__copyright">
-        © {year}
-        {footerData.agency.name}. Todos los derechos reservados.
-      </p>
-      <nav class="footer__quick-links" aria-label="Accesos rápidos">
-        {
-          footerData.quickLinks.map((item) => (
-            <a class="tap" href={item.href}>{item.label}</a>
-          ))
-        }
-      </nav>
+      <p>© {year} {site.name}. Todos los derechos reservados.</p>
+      <p>Hecho en Ambato, Ecuador</p>
     </div>
   </div>
 </footer>
@@ -116,297 +110,140 @@ const phoneHref = phone ? `tel:${phone.replace(/\s+/g, "")}` : null;
 <style>
   .footer {
     position: relative;
-    margin-top: 0;
-    padding: var(--section-padding-y) 0;
-    background: #050613;
-    color: #f8fafc;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    overflow: hidden;
+    padding: clamp(56px, 9vh, 80px) 0 clamp(28px, 5vh, 40px);
+    /* Un poco más claro que el negro; la línea de borde a borde lo separa de
+       la sección de arriba (el resplandor de la FAQ termina en ella) */
+    background: #0b0d10;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    color: #9ca3af;
   }
 
-  .footer__inner {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(20px, 4vh, 36px);
+  .footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.2fr);
+    gap: 40px clamp(24px, 4vw, 56px);
+  }
+
+  /* ---------- Marca ---------- */
+  .footer__logo {
+    display: inline-block;
+    border-radius: 6px;
+  }
+
+  .footer__logo img {
+    display: block;
+    width: auto;
+    height: 36px;
+  }
+
+  .footer__desc {
+    margin: 16px 0 0;
+    max-width: 34ch;
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: #9ca3af; /* 7:1 sobre #0b0d10 */
   }
 
   .footer__social {
     display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .footer__social--cta {
-    margin-bottom: 0.35rem;
+    gap: 8px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
   }
 
   .footer__social-link {
-    width: 34px;
-    height: 34px;
-    border-radius: 12px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    color: #9ca3af;
     transition:
-      transform 0.2s ease,
-      border-color 0.2s ease,
-      background-color 0.2s ease,
-      color 0.2s ease,
-      box-shadow 0.2s ease;
-    border: 1px solid color-mix(in oklab, var(--color-primary) 55%, transparent);
-    background: color-mix(
-      in oklab,
-      var(--color-primary) 32%,
-      rgba(14, 165, 233, 0.2)
-    );
-    color: #fff;
-    box-shadow: 0 6px 18px rgba(59, 130, 246, 0.22);
+      color 200ms ease,
+      background-color 200ms ease;
   }
 
-  .footer__social-link:hover,
-  .footer__social-link:focus-visible {
-    transform: translateY(-1px);
-    border-color: color-mix(in oklab, var(--color-primary) 80%, transparent);
-    background: color-mix(
-      in oklab,
-      var(--color-primary) 45%,
-      rgba(14, 165, 233, 0.35)
-    );
-    color: #fff;
-    box-shadow: 0 10px 24px rgba(59, 130, 246, 0.28);
-  }
-
-  .footer__social-icon svg {
+  .footer__social-link svg {
     width: 18px;
     height: 18px;
-    display: block;
     fill: currentColor;
   }
 
-  .footer__main {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: clamp(14px, 3.5vw, 28px);
-    position: relative;
-    z-index: 1;
-  }
-
-  .footer__contact address {
-    margin-top: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    font-style: normal;
-    color: rgba(226, 232, 240, 0.75);
+  /* ---------- Columnas ---------- */
+  .footer__title {
+    margin: 0;
     font-size: var(--text-small);
-  }
-
-  .footer__contact a {
-    color: color-mix(in oklab, var(--color-primary) 85%, transparent);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .footer__contact a:hover,
-  .footer__contact a:focus-visible {
-    text-decoration: underline;
-  }
-
-  .footer__heading {
-    margin: 0 0 0.75rem;
-    font-size: var(--text-body);
-    font-weight: 600;
-    letter-spacing: 0.01em;
-  }
-
-  .footer__heading--logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .footer__heading--logo :global(img) {
-    height: 36px;
-    width: auto;
-    display: block;
-  }
-
-  .footer__about {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-  }
-
-  .footer__about h3 {
-    font-size: var(--text-body);
-    font-weight: 600;
-  }
-
-  .footer__about p {
-    color: color-mix(in oklab, var(--color-text) 78%, transparent);
-    line-height: 1.6;
-    font-size: var(--text-small);
-  }
-
-  .footer__whatsapp {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.6rem 1rem;
-    border-radius: 12px;
-    background: color-mix(in oklab, var(--color-primary) 20%, transparent);
-    color: color-mix(in oklab, var(--color-text) 92%, transparent);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: var(--text-small);
-    border: 1px solid color-mix(in oklab, var(--color-primary) 28%, transparent);
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease,
-      border-color 0.2s ease;
-  }
-
-  .footer__whatsapp:hover,
-  .footer__whatsapp:focus-visible {
-    background: color-mix(in oklab, var(--color-primary) 45%, transparent);
+    font-weight: 500;
+    line-height: var(--leading-snug);
     color: #fff;
-    border-color: color-mix(in oklab, var(--color-primary) 55%, transparent);
   }
 
-  .footer__whatsapp .icon {
-    font-size: 1rem;
-  }
-
-  .footer__cta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    align-items: flex-start;
-  }
-
-  .footer__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.7rem 1.25rem;
-    border-radius: 999px;
-    font-weight: 600;
+  .footer__list {
+    display: grid;
+    justify-items: start;
+    gap: 13px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
     font-size: var(--text-small);
+    font-style: normal;
+    line-height: var(--leading-snug);
+  }
+
+  .footer__link {
+    color: #9ca3af;
     text-decoration: none;
-    transition:
-      transform 0.2s ease,
-      box-shadow 0.2s ease,
-      background-color 0.2s ease,
-      color 0.2s ease,
-      border-color 0.2s ease;
+    border-radius: 4px;
+    transition: color 200ms ease;
   }
 
-  .footer__btn--ghost {
-    background: rgba(243, 244, 246, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.35);
-    color: rgba(15, 23, 42, 0.8);
+  .footer__link:hover,
+  .footer__social-link:hover {
+    color: #fff;
   }
 
-  .footer__btn--ghost:hover,
-  .footer__btn--ghost:focus-visible {
-    background: rgba(243, 244, 246, 1);
-    border-color: rgba(37, 99, 235, 0.35);
-    color: #1d4ed8;
+  .footer__social-link:hover {
+    background: rgb(255 255 255 / 0.06);
   }
 
+  .footer a:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  /* ---------- Fila inferior ---------- */
   .footer__bottom {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 1rem;
-    border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
-    padding-top: 0.9rem;
-    font-size: var(--text-small);
-    color: rgba(226, 232, 240, 0.7);
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 52px;
+    padding-top: 24px;
+    border-top: 1px solid rgb(255 255 255 / 0.06);
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
   }
 
-  .footer__quick-links {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
+  .footer__bottom p {
+    margin: 0;
   }
 
-  .footer__quick-links a {
-    color: color-mix(in oklab, var(--color-text) 78%, transparent);
-    text-decoration: none;
-    font-weight: 500;
-    font-size: var(--text-small);
-  }
-
-  .footer__quick-links a:hover,
-  .footer__quick-links a:focus-visible {
-    color: color-mix(in oklab, var(--color-primary) 80%, transparent);
-  }
-
-  @media (max-width: 1120px) {
-    .footer__main {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-
-    .footer__cta {
-      grid-column: 1 / -1;
-      align-items: center;
-      text-align: center;
-    }
-
-    .footer__social--cta {
-      justify-content: center;
-      width: 100%;
+  /* Tablet: 2 columnas; móvil: 1 */
+  @media (max-width: 960px) {
+    .footer__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (max-width: 800px) {
-    .footer {
-      padding: var(--section-padding-y-tight) 0;
-    }
-
-    .footer__social {
-      justify-content: center;
-    }
-
-    .footer__main {
+  @media (max-width: 600px) {
+    .footer__grid {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .footer__cta {
-      align-items: stretch;
-    }
-
-    .footer__social--cta {
-      justify-content: center;
-      width: 100%;
+      gap: 36px;
     }
 
     .footer__bottom {
       flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-
-    .footer__quick-links {
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .footer__social-link,
-    .footer__btn {
-      transition: none;
-    }
-
-    .footer__social-link:hover,
-    .footer__btn:hover {
-      transform: none;
     }
   }
 </style>

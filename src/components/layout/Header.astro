@@ -5,7 +5,7 @@ import { Image, getImage } from "astro:assets";
 import logoLight from "../../assets/logotipo-novasore-claro.png";
 import logoLightNoTagline from "../../assets/logotipo-novasore-claro-sin-lema.png";
 import { studioServices } from "../../data/services";
-import { site } from "../../config/site";
+import { site, quoteUrl } from "../../config/site";
 
 // Móvil (< 480px): logotipo sin el lema "Evolución Tecnológica", que a ese
 // tamaño no se lee. Misma proporción, así el header no cambia de alto.
@@ -112,7 +112,16 @@ const links = [
     </nav>
 
     <!-- Un solo botón: en móvil queda en la barra, junto al menú -->
-    <Button href="/#contacto" size="compact" class="btn-contact">Contacto</Button>
+    <!-- Contacto: abre WhatsApp con el mensaje de cotizar -->
+    <Button
+      href={quoteUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      size="compact"
+      class="btn-contact"
+    >
+      Contacto<span class="sr-only"> (se abre WhatsApp en una pestaña nueva)</span>
+    </Button>
   </div>
   <div class="header__backdrop" aria-hidden="true"></div>
 </header>

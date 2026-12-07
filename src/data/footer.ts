@@ -1,55 +1,35 @@
-import { site, whatsappUrl } from '../config/site';
+import { site, whatsappUrl, quoteUrl } from '../config/site';
+import { studioServices } from './services';
 
+/** WhatsApp del ícono de redes (mensaje general, no de cotizar). */
 const whatsappLink = whatsappUrl('¡Hola! Me interesa conocer más sobre sus servicios.');
 
 export const footerData = {
-  agency: {
-    name: 'Novasore',
-    tagline: '',
-    description:
-      'Novasore – Estudio de desarrollo web, aplicaciones y automatización para negocios.',
-  },
-  contact: {
-    headline: 'Conversemos sobre tu próximo proyecto',
-    addressLines: ['Ambato, Ecuador'],
-    phone: '',
-    whatsappLink,
-    serviceArea: 'Atendemos proyectos en Ecuador y de forma remota en LATAM.',
-  },
-  navChips: [
-    { label: 'Sobre Novasore', href: '/#nosotros' },
+  description:
+    'Estudio de desarrollo web en Ambato, Ecuador. Diseñamos sitios web, aplicaciones y automatizaciones que hacen crecer tu negocio.',
+  socialLinks: [
+    { label: 'Instagram', href: site.social.instagram, icon: 'instagram' },
+    { label: 'Facebook', href: site.social.facebook, icon: 'facebook' },
+    { label: 'X', href: site.social.x, icon: 'x' },
+    { label: 'WhatsApp', href: whatsappLink, icon: 'whatsapp' },
+  ],
+  /** Anclas del inicio */
+  navLinks: [
+    { label: 'Inicio', href: '/' },
+    { label: 'Servicios', href: '/#servicios' },
+    { label: 'Proceso', href: '/#proceso' },
     { label: 'Proyectos', href: '/#proyectos' },
-    { label: 'Servicios', href: '/servicios' },
+    { label: 'Nosotros', href: '/#nosotros' },
     { label: 'Preguntas frecuentes', href: '/#faq' },
   ],
-  socialLinks: [
-    {
-      label: 'WhatsApp',
-      href: whatsappLink,
-      icon: 'whatsapp',
-    },
-    {
-      label: 'Instagram',
-      href: site.social.instagram,
-      icon: 'instagram',
-    },
-    {
-      label: 'Facebook',
-      href: site.social.facebook,
-      icon: 'facebook',
-    },
-    {
-      label: 'X',
-      href: site.social.x,
-      icon: 'x',
-    },
-  ],
-  quickLinks: [
-    { label: 'Sobre Novasore', href: '/#nosotros' },
-    { label: 'Servicios', href: '/servicios' },
-    { label: 'Proyectos', href: '/#proyectos' },
-    { label: 'FAQ', href: '/#faq' },
-  ],
+  /** Los servicios del inicio, cada uno a su tarjeta */
+  serviceLinks: studioServices.map((service) => ({
+    label: service.title,
+    href: `/#${service.id}`,
+  })),
+  contact: {
+    whatsapp: { label: site.whatsapp.display, href: quoteUrl },
+    email: site.email, // TODO: confirmar (ver site.ts)
+    lines: ['Ambato, Ecuador', 'Atención remota en toda Latinoamérica'],
+  },
 } as const;
-
-export type FooterData = typeof footerData;

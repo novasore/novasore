@@ -1,7 +1,10 @@
+import { quoteUrl } from '../config/site';
+
 export interface Faq {
   question: string;
   answer: string;
-  /** Enlace interno opcional: `text` debe aparecer tal cual en `answer`. */
+  /** Enlace opcional: `text` debe aparecer tal cual en `answer`. Los
+   *  enlaces externos (https:) se abren en una pestaña nueva. */
   link?: { text: string; href: string };
 }
 
@@ -23,8 +26,8 @@ export const faqs: readonly Faq[] = [
   {
     question: '¿Cuánto cuesta y cómo pido una cotización?',
     answer:
-      'El precio depende del alcance: número de páginas, funciones e integraciones. Cuéntanos tu proyecto en el formulario de contacto o por WhatsApp y te enviamos una cotización detallada.',
-    link: { text: 'formulario de contacto', href: '/#contacto' },
+      'El precio depende del alcance: número de páginas, funciones e integraciones. Escríbenos por WhatsApp y te enviamos una cotización detallada.',
+    link: { text: 'Escríbenos por WhatsApp', href: quoteUrl },
   },
   {
     question: '¿Incluyen servicios de hosting o dominio?',

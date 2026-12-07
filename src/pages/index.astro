@@ -10,7 +10,6 @@ import Projects from "../components/sections/Projects.astro";
 import DiscountBanner from "../components/sections/DiscountBanner.astro";
 import FAQ from "../components/sections/FAQ.astro";
 import Testimonials from "../components/sections/Testimonials.astro";
-import ContactSection from "../components/sections/ContactSection.astro";
 import { faqs } from "../data/faqs";
 import { site } from "../config/site";
 
@@ -49,7 +48,6 @@ const faqSchema = JSON.stringify({
   <WhyUs />
   <Testimonials />
   <FAQ />
-  <ContactSection />
 
   <!-- FAQ Schema para AEO (Answer Engine Optimization) -->
   <script type="application/ld+json" set:html={faqSchema} />
@@ -68,12 +66,6 @@ const faqSchema = JSON.stringify({
   .shared-bg-wrapper > :global(*) {
     position: relative;
     z-index: 1;
-  }
-
-  /* Extra padding for FAQ component */
-  :global(.faq) {
-    padding-top: clamp(80px, 12vh, 120px) !important;
-    padding-bottom: clamp(100px, 14vh, 140px) !important;
   }
 
   /* Reduce padding for Process component in home page */

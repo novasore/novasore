@@ -1,60 +1,69 @@
 ﻿---
-import Icon from "../ui/Icon.astro";
+/**
+ * Preguntas frecuentes: 2 columnas de tarjetas acordeón (<details> nativo,
+ * una abierta a la vez) sobre negro, con un resplandor azul que sube desde
+ * el borde inferior y termina en la línea del footer.
+ * Las preguntas salen de src/data/faqs.ts (también el JSON-LD de index).
+ */
 import { faqs } from "../../data/faqs";
 ---
 
-<section class="faq" id="faq">
+<section class="faq" id="faq" aria-labelledby="faq-title">
   <div class="container container--center faq__inner">
-    <span
-      class="section-tag faq__tag reveal"
-      style="--reveal-delay:.04s;border:1px solid #1B56FD !important"
-    >
-      Preguntas frecuentes
+    <span class="section-tag reveal" style="--reveal-delay:.04s">
+      ¿Tienes dudas?
     </span>
 
-    <h2
-      class="faq__title reveal"
-      style="--reveal-delay:.12s"
-    >
-      Resolvemos tus <span class="highlight text-gradient">dudas antes de empezar</span>
+    <h2 class="faq__title reveal" id="faq-title" style="--reveal-delay:.12s">
+      Preguntas <span class="text-gradient">frecuentes</span>
     </h2>
-
-    <p
-      class="faq__subtitle reveal"
-      style="--reveal-delay:.2s"
-    >
-      Respuestas claras sobre nuestros servicios, procesos y soporte para que
-      tomes decisiones con confianza.
-    </p>
 
     <div class="faq__grid">
       {
-        faqs.map((item, index) => (
-          <details
-            class="faq__item reveal"
-            name="faq"
-            style={`--reveal-delay:${(0.16 + index * 0.06).toFixed(2)}s`}
-          >
-            <summary class="faq__question">
-              <span>{item.question}</span>
-              <span class="faq__icon" aria-hidden="true">
-                <Icon name="add" class="faq__icon-closed" />
-                <Icon name="remove" class="faq__icon-open" />
-              </span>
-            </summary>
-            <div class="faq__answer">
-              {item.link ? (
-                <p>
-                  {item.answer.split(item.link.text)[0]}
-                  <a class="faq__link" href={item.link.href}>{item.link.text}</a>
-                  {item.answer.split(item.link.text).slice(1).join(item.link.text)}
-                </p>
-              ) : (
-                <p>{item.answer}</p>
-              )}
-            </div>
-          </details>
-        ))
+        faqs.map((item, index) => {
+          const external = item.link?.href.startsWith("http");
+          return (
+            <details
+              class="faq__item reveal"
+              name="faq"
+              style={`--reveal-delay:${(0.16 + index * 0.05).toFixed(2)}s`}
+            >
+              <summary class="faq__question">
+                <svg
+                  class="faq__caret"
+                  viewBox="0 0 10 6"
+                  width="10"
+                  height="6"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M0.6 0h8.8a.6.6 0 0 1 .45 1L5.45 5.6a.6.6 0 0 1-.9 0L.15 1A.6.6 0 0 1 .6 0Z" />
+                </svg>
+                <span>{item.question}</span>
+              </summary>
+              <div class="faq__answer">
+                {item.link ? (
+                  <p>
+                    {item.answer.split(item.link.text)[0]}
+                    <a
+                      class="faq__link"
+                      href={item.link.href}
+                      {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+                    >
+                      {item.link.text}
+                      {external && (
+                        <span class="sr-only"> (se abre en una pestaña nueva)</span>
+                      )}
+                    </a>
+                    {item.answer.split(item.link.text).slice(1).join(item.link.text)}
+                  </p>
+                ) : (
+                  <p>{item.answer}</p>
+                )}
+              </div>
+            </details>
+          );
+        })
       }
     </div>
   </div>
@@ -67,236 +76,170 @@ import { faqs } from "../../data/faqs";
       overflow: clip;
       display: flow-root;
       isolation: isolate;
-      padding: var(--section-padding-y) 0;
+      padding: clamp(80px, 12vh, 120px) 0 clamp(100px, 14vh, 140px);
       background: var(--color-bg);
       color: var(--color-text);
     }
 
+    /* Resplandor azul que sube desde el borde inferior (la línea del
+       footer) y se desvanece hacia arriba; paradas suaves, sin bandas */
+    .faq::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse var(--faq-glow-w, 640px) 78% at 50% 100%,
+        rgb(27 86 253 / 0.3) 0%,
+        rgb(27 86 253 / 0.24) 18%,
+        rgb(27 86 253 / 0.15) 38%,
+        rgb(27 86 253 / 0.08) 58%,
+        rgb(27 86 253 / 0.03) 78%,
+        transparent 100%
+      );
+    }
+
     .faq__title {
+      margin: clamp(14px, 2.4vh, 20px) auto 0;
       font-size: var(--text-h2);
       font-weight: 600;
-      margin: clamp(4px, 1.8vh, 8px) auto clamp(4px, 1.8vh, 8px);
-      max-width: 28ch;
       line-height: var(--leading-heading);
       letter-spacing: var(--tracking-h2);
     }
 
-
-    .faq__subtitle {
-      color: color-mix(in oklab, var(--color-text) 62%, transparent);
-      font-size: var(--text-lead);
-      max-width: 60ch;
-      margin: 0 auto clamp(26px, 6vh, 40px);
-      font-weight: 300;
-    }
-
+    /* ---------- Grilla ---------- */
     .faq__grid {
       display: grid;
-      gap: clamp(8px, 1.6vh, 12px);
       grid-template-columns: minmax(0, 1fr);
+      /* Abrir una tarjeta no estira la de la otra columna */
       align-items: start;
-      grid-auto-rows: minmax(0, auto);
+      gap: 12px;
+      max-width: 860px;
+      margin: 44px auto 0;
+      text-align: left;
     }
 
-    @media (min-width: 900px) {
+    @media (min-width: 768px) {
       .faq__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: clamp(10px, 2vw, 16px);
+        gap: 14px;
       }
     }
 
+    /* ---------- Tarjeta acordeón ---------- */
     .faq__item {
-      position: relative;
-      align-self: start;
-      height: auto;
-      padding: 0.25rem;
-      border-radius: clamp(16px, 1.4vw, 20px);
-      border-color: rgba(255, 255, 255, 0.08);
-      background: linear-gradient(
-        180deg,
-        rgba(12, 14, 22, 0.92),
-        rgba(12, 14, 22, 0.86)
-      );
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-      transition:
-        transform 0.25s ease,
-        box-shadow 0.28s ease,
-        border-color 0.28s ease,
-        background 0.28s ease;
-      backdrop-filter: blur(12px);
+      /* Permite animar la altura hasta "auto" (::details-content) */
+      interpolate-size: allow-keywords;
+      border: 1px solid rgb(255 255 255 / 0.06);
+      border-radius: 10px;
+      background: #0b0e12;
+      transition: border-color 250ms ease;
     }
 
-    @supports not ((backdrop-filter: blur(1px))) {
-      .faq__item {
-        backdrop-filter: none;
+    /* Hover: el mismo borde que .card-dark */
+    @media (hover: hover) and (pointer: fine) {
+      .faq__item:hover {
+        border-color: rgb(27 86 253 / 0.35);
       }
     }
 
-    .faq__item::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background:
-        radial-gradient(
-          380px 240px at 85% 18%,
-          color-mix(in oklab, var(--color-primary) 20%, transparent),
-          transparent 72%
-        ),
-        radial-gradient(
-          320px 220px at 15% 88%,
-          color-mix(in oklab, var(--color-primary-dark) 14%, transparent),
-          transparent 78%
-        );
-      opacity: 0.12;
-      transition: opacity 0.28s ease;
-      mix-blend-mode: screen;
-    }
-
-    .faq__item:hover,
-    .faq__item[open] {
-      transform: translateY(-2px);
-      border-color: rgba(59, 130, 246, 0.35);
-      box-shadow:
-        0 10px 30px rgba(0, 0, 0, 0.25),
-        inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    }
-
-    .faq__item:hover::after,
-    .faq__item[open]::after {
-      opacity: 0.24;
-    }
-
     .faq__question {
-      width: 100%;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.85rem;
-      padding: 0.9rem 1.15rem;
-      border-radius: calc(clamp(12px, 1.4vw, 16px) - 0.25rem);
-      color: color-mix(in oklab, var(--color-text) 88%, transparent);
-      font-size: var(--text-h3);
-      font-weight: 400;
-      cursor: pointer;
-      background: transparent;
-      border: none;
-      text-align: left;
-      font-family: inherit;
-      transition: color 0.22s ease;
-      line-height: var(--leading-snug);
-      letter-spacing: var(--tracking-h3);
-    }
-
-    .faq__question > span:first-child {
-      flex: 1;
-    }
-
-    .faq__item:hover .faq__question,
-    .faq__item[open] .faq__question {
-      color: color-mix(in oklab, var(--color-primary) 60%, var(--color-text));
-    }
-
-    .faq__question:focus-visible {
-      outline: 2px solid
-        color-mix(in oklab, var(--color-primary) 60%, transparent);
-      outline-offset: 6px;
+      /* El caret queda a la altura de la primera línea de la pregunta */
+      align-items: flex-start;
+      gap: 12px;
+      padding: 19px 20px;
       border-radius: inherit;
-    }
-
-    .faq__icon {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 2.25rem;
-      height: 2.25rem;
-      border-radius: 999px;
-      background: var(--color-primary);
-      color: #fff;
-      border: none;
-      box-shadow: none;
-      font-size: 1.25rem;
-      transition:
-        transform 0.28s ease,
-        background 0.28s ease,
-        border-color 0.28s ease,
-        color 0.28s ease;
-    }
-
-    .faq__item:hover .faq__icon,
-    .faq__item[open] .faq__icon {
-      background: color-mix(in oklab, var(--color-primary) 22%, transparent);
-      border-color: color-mix(in oklab, var(--color-primary) 48%, transparent);
-      color: #f8fafc;
-    }
-
-    .faq__answer {
-      margin: 0;
-      padding: 0 1.2rem 1.05rem;
-      color: color-mix(in oklab, var(--color-text) 70%, transparent);
-      font-size: var(--text-body);
-      line-height: 1.65;
-      position: relative;
-      text-align: left;
-    }
-
-    .faq__answer::before {
-      content: "";
-      display: block;
-      height: 1px;
-      margin: 0 0 1rem;
-      background: color-mix(in oklab, var(--color-text) 16%, transparent);
-      opacity: 0.5;
-      transition:
-        background 0.28s ease,
-        opacity 0.28s ease;
-    }
-
-    .faq__item[open] .faq__answer::before {
-      background: color-mix(in oklab, var(--color-primary) 40%, transparent);
-      opacity: 0.85;
-    }
-
-    .faq__answer > p {
-      margin: 0;
-    }
-
-    .faq__link {
-      color: inherit;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    /* summary (del details) sin el marcador nativo del navegador */
-    .faq__question {
       list-style: none;
+      cursor: pointer;
+      font-size: var(--text-body);
+      font-weight: 500;
+      line-height: var(--leading-snug);
+      color: #fff;
     }
 
+    /* Sin el marcador nativo */
     .faq__question::-webkit-details-marker {
       display: none;
     }
 
-    .faq__icon-open,
-    .faq__item[open] .faq__icon-closed {
-      display: none;
+    .faq__question:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
     }
 
-    .faq__item[open] .faq__icon-open {
-      display: inline;
+    .faq__caret {
+      flex: none;
+      width: 10px;
+      height: 6px;
+      /* (interlineado de la pregunta − 6px) / 2 */
+      margin-top: calc((var(--text-body) * 1.3 - 6px) / 2);
+      fill: var(--color-primary);
+      transition: rotate 300ms ease;
     }
 
-    /* Estas reglas quedaron sin su @media (max-width: 720px) en una versión
-       anterior y hoy aplican en todas las pantallas; se conservan así para
-       no cambiar el diseño actual. */
-    .faq__question {
-      padding: 0.75rem 1rem;
-      gap: 0.7rem;
+    .faq__item[open] .faq__caret {
+      rotate: 180deg;
+    }
+
+    /* Respuesta: altura animada (300ms) donde hay ::details-content; en el
+       resto se abre al instante */
+    .faq__item::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size 300ms ease,
+        content-visibility 300ms allow-discrete;
+    }
+
+    .faq__item[open]::details-content {
+      block-size: auto;
     }
 
     .faq__answer {
-      padding: 0 1rem 0.9rem;
+      /* Alineada con el texto de la pregunta (caret 10px + 12px) */
+      padding: 0 20px 20px 42px;
+    }
+
+    .faq__answer p {
+      margin: 0;
+      font-size: var(--text-small);
+      line-height: var(--leading-body);
+      color: #a1a7b3; /* 8:1 sobre #0b0e12 */
+    }
+
+    .faq__link {
+      color: #fff;
+      text-decoration: underline;
+      text-decoration-color: rgb(27 86 253 / 0.8);
+      text-underline-offset: 3px;
+    }
+
+    .faq__link:hover {
+      text-decoration-color: currentColor;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .faq__item::details-content,
+      .faq__caret {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .faq {
+        --faq-glow-w: 90%;
+      }
+
+      .faq__question {
+        padding: 18px;
+      }
+
+      .faq__answer {
+        padding: 0 18px 18px 40px;
+      }
     }
   </style>
 </section>
+

@@ -3,7 +3,7 @@ import Icon from "../ui/Icon.astro";
 import Button from "../ui/Button.astro";
 import NotchDivider from "../ui/NotchDivider.astro";
 import { whyUsCards } from "../../data/why-us";
-import { whatsappUrl } from "../../config/site";
+import { quoteUrl } from "../../config/site";
 ---
 
 <!-- Fondo azul con cuadrícula (global.css): el de /servicios, con el
@@ -63,7 +63,9 @@ import { whatsappUrl } from "../../config/site";
       <p class="why__close-text">
         ¿Tienes una idea para tu negocio? Nosotros la hacemos realidad.
       </p>
-      <Button href={whatsappUrl()}>Cotizar mi proyecto</Button>
+      <Button href={quoteUrl} target="_blank" rel="noopener noreferrer">
+        Cotizar mi proyecto<span class="sr-only"> (se abre WhatsApp en una pestaña nueva)</span>
+      </Button>
     </div>
   </div>
 

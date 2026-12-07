@@ -3,6 +3,7 @@ import { heroContent } from "../../data/hero";
 import { Image } from "astro:assets";
 import bar01 from "../../assets/ui/Bar01.svg";
 import Button from "../ui/Button.astro";
+import { quoteUrl } from "../../config/site";
 import { auroraConfig } from "../../scripts/hero-aurora";
 
 const { title, tagline, subtitle, works } = heroContent;
@@ -34,7 +35,7 @@ const glowOpacity = glow.opacity;
       style="--enter-delay:.08s;--enter-duration:.48s;--enter-distance:10px;--pill-weight:400"
     >
       <span class="pill__text">{tagline}</span>
-      <a class="pill__cta tap" href="/contacto" aria-label="Ir a contacto">
+      <a class="pill__cta tap" href="/#footer" aria-label="Ir a los datos de contacto">
         <Image src={bar01} alt="" width={28} height={28} loading="eager" />
       </a>
     </div>
@@ -45,8 +46,8 @@ const glowOpacity = glow.opacity;
     <p class="hero__subtitle">{subtitle}</p>
 
     <div class="hero__actions">
-      <Button href="/contacto">
-        Cotizar proyecto
+      <Button href={quoteUrl} target="_blank" rel="noopener noreferrer">
+        Cotizar proyecto<span class="sr-only"> (se abre WhatsApp en una pestaña nueva)</span>
       </Button>
       <Button
         href="#servicios"
