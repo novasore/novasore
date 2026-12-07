@@ -2,7 +2,7 @@ import type { ImageMetadata } from 'astro';
 import imgGeniusVideo from '../assets/works/paginas-web-ambato.webp';
 import imgPitagoras from '../assets/works/pitagoras-preuniversitario.webp';
 import imgIphone from '../assets/works/automatizacion-ambato.webp';
-import imgIducation from '../assets/works/iducation.webp';
+import imgMigo from '../assets/works/Migo Comercial.webp';
 import imgEmnens from '../assets/works/diseño-grafico-ambato.webp';
 import imgSore from '../assets/works/sore-sistema-facturacion.webp';
 
@@ -90,14 +90,14 @@ export const projects: readonly Project[] = [
     resultado: '', // TODO
   },
   {
-    title: 'IDucation',
+    title: 'Migo Comercial',
     featured: true, // TODO: elegir los 3 proyectos destacados
-    category: 'Plataforma de cursos',
+    category: 'Landing page',
     description:
-      'Experiencia educativa completa con panel para instructores, vitrina de cursos y flujos automatizados de onboarding para nuevos alumnos.',
-    chips: ['Plataforma LMS', 'Panel de instructores', 'Automatización'],
-    image: imgIducation,
-    imageAlt: 'Página de inicio de la plataforma de cursos IDucation',
+      'Landing page de un sistema de facturación e inventario en la nube para ferreterías, farmacias y panaderías, pensada para que los negocios soliciten una demo.',
+    chips: ['Landing page', 'Solicitud de demos', 'Diseño a medida'],
+    image: imgMigo,
+    imageAlt: 'Página de inicio de Migo, sistema de facturación e inventario en la nube, con el botón para solicitar una demo',
     url: '', // TODO: URL real del proyecto (sin URL, la tarjeta no enlaza)
     reto: '', // TODO
     solucion: '', // TODO
