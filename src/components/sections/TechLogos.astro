@@ -1,0 +1,199 @@
+---
+/**
+ * Franja de tecnologías (#tecnologias), al final de "Nuestra misión".
+ * Carrusel infinito solo con CSS: dos copias de la lista seguidas y
+ * translateX(-50%). Cada lista termina con el mismo espacio que separa los
+ * logos, así el salto del ciclo cae exactamente sobre la copia.
+ * - Gris uniforme; en hover (solo puntero fino) el ícono toma su color de
+ *   marca y el nombre pasa a oscuro. Se pausa al pasar el mouse.
+ * - Movimiento reducido: sin animación, grilla centrada en varias filas.
+ * Íconos de Simple Icons (CC0), incrustados como SVG al compilar.
+ */
+import * as simpleIcons from "simple-icons";
+import { tecnologias } from "../../data/tecnologias";
+
+const bySlug = new Map(
+  Object.values(simpleIcons).map((icon) => [icon.slug, icon]),
+);
+
+const items = tecnologias.map((tech) => {
+  const icon = bySlug.get(tech.slug);
+  if (!icon) throw new Error(`TechLogos: no existe el ícono "${tech.slug}" en simple-icons`);
+  return { ...tech, path: icon.path };
+});
+---
+
+<div class="tech" id="tecnologias">
+  <p class="tech__lead reveal">Construimos con tecnologías modernas y probadas</p>
+
+  <div class="tech__marquee reveal" style="--reveal-delay:.08s">
+    <div class="tech__track">
+      {
+        [false, true].map((copy) => (
+          <ul
+            class:list={["tech__list", { "tech__list--copy": copy }]}
+            role="list"
+            aria-label={copy ? undefined : "Tecnologías con las que trabajamos"}
+            aria-hidden={copy ? "true" : undefined}
+          >
+            {items.map((tech) => (
+              <li class="tech__item" style={`--brand:${tech.color}`}>
+                {!tech.wordmark && (
+                  <svg
+                    class="tech__icon"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d={tech.path} />
+                  </svg>
+                )}
+                <span class="tech__name">{tech.name}</span>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .tech {
+    --tech-gap: 64px;
+    --tech-icon: 28px;
+    --tech-muted: #6b7280;
+
+    /* Separación con el video: por debajo de su sombra (~70px) */
+    margin-top: clamp(72px, 6vw, 80px);
+    scroll-margin-top: clamp(72px, 14vw, 120px);
+  }
+
+  .tech__lead {
+    margin: 0;
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: var(--leading-snug);
+    color: var(--color-text-dark);
+  }
+
+  .tech__marquee {
+    margin-top: clamp(24px, 3vw, 32px);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .tech__track {
+    display: flex;
+    width: max-content;
+    animation-name: tech-scroll;
+    animation-duration: 40s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .tech__marquee:hover .tech__track {
+    animation-play-state: paused;
+  }
+
+  .tech__list {
+    display: flex;
+    align-items: center;
+    gap: var(--tech-gap);
+    margin: 0;
+    /* Mismo espacio al final que entre logos: el ciclo empalma sin salto */
+    padding: 8px var(--tech-gap) 8px 0;
+    list-style: none;
+  }
+
+  .tech__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    color: var(--tech-muted);
+    opacity: 0.8;
+    transition: opacity 0.25s ease;
+  }
+
+  .tech__icon {
+    width: var(--tech-icon);
+    height: var(--tech-icon);
+    flex: none;
+    fill: currentColor;
+    transition: color 0.25s ease;
+  }
+
+  .tech__name {
+    font-size: var(--text-lead);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: var(--tracking-h3);
+    white-space: nowrap;
+    transition: color 0.25s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tech__item:hover {
+      opacity: 1;
+    }
+
+    .tech__item:hover .tech__icon {
+      color: var(--brand);
+    }
+
+    .tech__item:hover .tech__name {
+      color: var(--color-text-dark);
+    }
+
+    /* Sin ícono (wordmark): el nombre toma el color de marca */
+    .tech__item:hover .tech__name:only-child {
+      color: var(--brand);
+    }
+  }
+
+  @keyframes tech-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .tech {
+      --tech-gap: 48px;
+      --tech-icon: 22px;
+    }
+
+    .tech__name {
+      font-size: var(--text-body);
+    }
+  }
+
+  /* Sin movimiento: grilla centrada, sin la copia ni el desvanecido */
+  @media (prefers-reduced-motion: reduce) {
+    .tech__marquee {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .tech__track {
+      width: auto;
+      animation: none;
+    }
+
+    .tech__list {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px 40px;
+      padding: 8px 0;
+    }
+
+    .tech__list--copy {
+      display: none;
+    }
+  }
+</style>
