@@ -30,7 +30,7 @@ const glowOpacity = glow.opacity;
   </div>
   <div class="container hero__inner">
     <div
-      class="pill enter"
+      class="pill glass enter"
       style="--enter-delay:.08s;--enter-duration:.48s;--enter-distance:10px;--pill-weight:400"
     >
       <span class="pill__text">{tagline}</span>
@@ -681,17 +681,45 @@ const glowOpacity = glow.opacity;
     text-align: center;
   }
 
+  /* Fondo, borde, desenfoque y sombra: utilidad .glass (global.css).
+     Opacidad baja para que se intuya la aurora azul detrás. */
   .pill {
+    --glass-alpha: 0.5;
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
     padding: 0.6rem 0.9rem;
     border-radius: 999px;
-    border: 1px solid var(--border);
-    background: color-mix(in oklab, var(--surface, #f3f4f6) 60%, transparent);
-    backdrop-filter: blur(6px);
     color: var(--color-text);
     margin-bottom: 20px;
+    transition: border-color 0.25s ease;
+  }
+
+  .pill__cta :global(img) {
+    display: block;
+    transition: translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* Hover sutil: borde un poco más visible y la flecha sube en diagonal ↗ */
+  @media (hover: hover) {
+    .pill:hover {
+      border-color: rgb(255 255 255 / 0.16);
+    }
+
+    .pill:hover .pill__cta :global(img) {
+      translate: 2px -2px;
+    }
+  }
+
+  .pill:focus-within {
+    border-color: rgb(255 255 255 / 0.16);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pill,
+    .pill__cta :global(img) {
+      transition: none;
+    }
   }
   .pill__text {
     font-weight: var(--pill-weight, 400);
@@ -849,9 +877,6 @@ const glowOpacity = glow.opacity;
   */
 
   @supports not (color: color-mix(in oklab, black 50%, white)) {
-    .pill {
-      background: rgba(243, 244, 246, 0.6);
-    }
     .carousel__item {
       border-color: rgba(99, 102, 241, 0.26);
     }

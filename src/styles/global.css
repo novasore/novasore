@@ -169,6 +169,24 @@ body {
   background-image: var(--text-gradient-light);
 }
 
+/* === Vidrio oscuro (glassmorphism) ===
+   Fondo translúcido con desenfoque de lo que hay detrás. La opacidad se
+   ajusta con --glass-alpha (p. ej. más baja sobre la aurora del hero, para
+   que se intuya la luz). Sin backdrop-filter: fondo casi sólido. */
+.glass {
+  background: rgb(8 10 14 / var(--glass-alpha, 0.72));
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgb(8 10 14 / 0.92);
+  }
+}
+
 /* Logo del header (Header.astro completa estos estilos) */
 .logo {
   display: flex;
