@@ -1,32 +1,49 @@
-import avatar from "../assets/avatar.png";
+import type { ImageMetadata } from 'astro';
+import avatar from '../assets/avatar.png';
 
-export const testimonials = [
-    {
-        id: 1,
-        name: "Christian Dávila",
-        testimonial: "Buscaba quien me ayude con mi pagina Web para mi preuniversitario y el equipo de inovasore me ayudaron, estoy muy feliz porque si sitio web",
-        rating: 5,
-        avatar
-    },
-    {
-        id: 2,
-        name: "David Mayorga",
-        testimonial: "Gracias a el sistema de chatbots que Inovasore instaló, mi negocio ahora atiende clientes en las 24 horas sin que yo tenga que estar presente",
-        rating: 5,
-        avatar
-    },
-    {
-        id: 3,
-        name: "María González",
-        testimonial: "El equipo de Inovasore transformó completamente nuestra presencia digital. Nuestras ventas online aumentaron un 150% en solo 3 meses.",
-        rating: 5,
-        avatar
-    },
-    {
-        id: 4,
-        name: "Roberto Silva",
-        testimonial: "Increíble trabajo con nuestra tienda online. El diseño es moderno y la velocidad de carga es impresionante. Muy recomendados.",
-        rating: 5,
-        avatar
-    }
-] as const;
+export interface Testimonial {
+  quote: string;
+  name: string;
+  /** Cargo y empresa. Vacío: no se muestra. */
+  role: string;
+  photo: ImageMetadata;
+}
+
+/*
+ * TODO: confirmar que cada testimonio es real (texto aprobado por el
+ * cliente), completar cargo/empresa y reemplazar el avatar genérico por su
+ * foto. Se retiró uno que citaba "ventas +150% en 3 meses" sin respaldo.
+ */
+export const testimonials: readonly Testimonial[] = [
+  {
+    quote:
+      'Buscaba quien me ayude con la página web de mi preuniversitario y el equipo de Novasore me ayudó. Estoy muy feliz con mi sitio web.',
+    name: 'Christian Dávila',
+    role: '', // TODO: cargo y empresa
+    photo: avatar, // TODO: foto real
+  },
+  {
+    quote:
+      'Gracias al sistema de chatbots que Novasore instaló, mi negocio ahora atiende clientes las 24 horas sin que yo tenga que estar presente.',
+    name: 'David Mayorga',
+    role: '', // TODO: cargo y empresa
+    photo: avatar, // TODO: foto real
+  },
+  {
+    quote:
+      'Increíble trabajo con nuestra tienda online. El diseño es moderno y la velocidad de carga es impresionante. Muy recomendados.',
+    name: 'Roberto Silva',
+    role: '', // TODO: cargo y empresa
+    photo: avatar, // TODO: foto real
+  },
+];
+
+/**
+ * Franja de métricas bajo los testimonios. Solo se muestran las que tienen
+ * `value`; si ninguna lo tiene, la franja no aparece.
+ */
+export const metrics: readonly { value: string; label: string }[] = [
+  { value: '', label: 'proyectos entregados' }, // TODO: p. ej. '+20'
+  { value: '', label: 'años de experiencia' }, // TODO: p. ej. '5'
+  { value: '', label: 'tiempo de respuesta' }, // TODO: confirmar, p. ej. '< 24 h'
+];

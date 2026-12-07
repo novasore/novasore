@@ -1,4 +1,4 @@
-﻿export const mainServices = [
+export const mainServices = [
   {
     title: 'Diseño web & experiencia de usuario (UI/UX)',
     summary:
@@ -89,6 +89,8 @@ export interface StudioService {
    */
   image: string;
   imageAlt: string;
+  /** Precio orientativo ("Desde $…"). Vacío: no se muestra. */
+  priceFrom?: string;
   /** Página de detalle. Si se define, el título de la tarjeta se vuelve enlace. */
   detailHref?: string;
   /** Datos del dropdown "Servicios" del header. */
@@ -109,6 +111,7 @@ export const studioServices: readonly StudioService[] = [
     chips: ['Diseño a medida', 'Landing pages de conversión', 'Tiendas en línea', 'Velocidad de carga'],
     image: 'src/assets/services/01-sitios-web.webp',
     imageAlt: 'Sitio web diseñado por el estudio',
+    priceFrom: '', // TODO: precio orientativo, p. ej. '$300'
     menu: {
       description: 'Sitios, landing pages y tiendas rápidas, hechas a medida.',
       icon: 'language',
@@ -123,6 +126,7 @@ export const studioServices: readonly StudioService[] = [
     chips: ['Micro apps a medida', 'Paneles administrativos', 'Apps web (PWA)', 'Integración con APIs'],
     image: 'src/assets/services/02-aplicaciones-web.webp',
     imageAlt: 'Aplicación web desarrollada por el estudio',
+    priceFrom: '', // TODO: precio orientativo, p. ej. '$300'
     menu: {
       description: 'Sistemas internos y herramientas hechas para tu negocio.',
       icon: 'widgets',
@@ -137,6 +141,7 @@ export const studioServices: readonly StudioService[] = [
     chips: ['Chatbots para WhatsApp', 'Asistentes con IA', 'Flujos de trabajo automáticos', 'Integración entre herramientas'],
     image: 'src/assets/services/03-automatizaciones-chatbots.webp',
     imageAlt: 'Chatbot con IA atendiendo a un cliente por WhatsApp junto a un flujo de trabajo automatizado',
+    priceFrom: '', // TODO: precio orientativo, p. ej. '$300'
     menu: {
       description: 'Procesos que se hacen solos y asistentes que atienden 24/7.',
       icon: 'smart_toy',
@@ -151,6 +156,7 @@ export const studioServices: readonly StudioService[] = [
     chips: ['Correos con tu dominio', 'Configuración y migración', 'SEO local y técnico', 'Google Business Profile'],
     image: 'src/assets/services/04-correo-seo.webp',
     imageAlt: 'Correo con el dominio de la marca y resultados de búsqueda en Google',
+    priceFrom: '', // TODO: precio orientativo, p. ej. '$300'
     menu: {
       description: 'Correos con tu dominio y un sitio que aparece en Google.',
       icon: 'mail',

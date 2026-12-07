@@ -14,13 +14,14 @@ interface Props {
   ogTitle: string;
   ogDescription: string;
   ogImage: string;
+  noindex?: boolean;
 }
 
-const { title, description, ogTitle, ogDescription, ogImage } = Astro.props;
+const { title, description, ogTitle, ogDescription, ogImage, noindex = false } =
+  Astro.props;
 
-const siteOrigin = Astro.site
-  ? new URL(Astro.site).origin
-  : "https://Inovasore.com";
+// La URL del sitio se define solo en `site` (astro.config.mjs).
+const siteOrigin = new URL(Astro.site!).origin;
 const pathname = Astro.url?.pathname ?? "/";
 const canonical = siteOrigin.replace(/\/$/, "") + pathname;
 const ogImageUrl = new URL(ogImage, siteOrigin).href;
@@ -92,21 +93,28 @@ const localBusinessSchema = JSON.stringify({
 });
 ---
 
-<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta
+  name="robots"
+  content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"}
+/>
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="p:domain_verify" content="fafbb18240a0e4aa2cd1dedbbb307a59" />
-<link rel="canonical" href={canonical} />
+{!noindex && <link rel="canonical" href={canonical} />}
 
 <!-- Open Graph / Twitter -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={site.name} />
-<meta property="og:locale" content="es_ES" />
+<meta property="og:locale" content="es_EC" />
 <meta property="og:url" content={canonical} />
 <meta property="og:title" content={ogTitle} />
 <meta property="og:description" content={ogDescription} />
 <meta property="og:image" content={ogImageUrl} />
-<meta property="og:image:type" content="image/png" />
+<!-- Imagen para redes: 1200×630 en JPG (public/Web-Novasore.jpg) -->
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={`${site.name}, estudio de desarrollo web en Ambato`} />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={ogTitle} />

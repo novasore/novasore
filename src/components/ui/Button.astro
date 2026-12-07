@@ -23,9 +23,13 @@ const {
   class: className,
   ...rest
 } = Astro.props;
+
+// Flow Border (.btn-flow en global.css): capa de luz interior del destello
+const hasFlow = String(className ?? "").split(/\s+/).includes("btn-flow");
 ---
 
 <a href={href} class:list={["ui-btn", `ui-btn--${variant}`, className]} {...rest}>
+  {hasFlow && <span class="btn-flow__inner" aria-hidden="true"></span>}
   <span class="ui-btn__label"><slot /></span>
   {
     arrow && (
@@ -107,14 +111,19 @@ const {
     translate: 3px 0;
   }
 
-  /* Secundario: oscuro muy sutil y borde fino de acento */
+  /* Secundario: oscuro muy sutil y borde fino de acento. Borde y fondo
+     salen de variables para que efectos como .btn-flow (global.css) los
+     cambien sin pelear con la especificidad. */
   .ui-btn--secondary {
-    background-color: rgba(27, 86, 253, 0.06);
-    border-color: var(--color-primary);
+    background-color: var(--btn-bg, rgba(27, 86, 253, 0.06));
+    border-color: var(--btn-border, var(--color-primary));
+    color: var(--btn-color, #fff);
   }
 
-  .ui-btn--secondary:hover {
-    background-color: rgba(27, 86, 253, 0.2);
+  .ui-btn--secondary:hover,
+  .ui-btn--secondary:focus-visible {
+    background-color: var(--btn-bg-hover, rgba(27, 86, 253, 0.2));
+    color: #fff;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -3,7 +3,6 @@
 // conexión a terceros antes de mostrar el texto.
 import "@fontsource-variable/instrument-sans";
 import instrumentSansLatin from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
-import vectorBgUrl from "../assets/backgrounds/Vectorbg.svg?url";
 import "../styles/global.css";
 import Header from "../components/layout/Header.astro";
 import Footer from "../components/layout/Footer.astro";
@@ -15,6 +14,8 @@ export interface Props {
   ogTitle?: string;
   ogDescription?: string;
   ogImage?: string;
+  /** true: la página no se indexa (p. ej. la 404). */
+  noindex?: boolean;
 }
 
 const {
@@ -22,10 +23,10 @@ const {
   description = "Creamos páginas web y tiendas online que convierten: landing pages, e-commerce, webs institucionales y plataformas educativas. Diseño moderno, SEO técnico y alto rendimiento en Ambato y todo Ecuador.",
   ogTitle = "Desarrollo web y tiendas online que convierten | Novasore",
   ogDescription = "Impulsa tu presencia digital con sitios rápidos, seguros y optimizados: landing pages, e-commerce, webs institucionales y plataformas educativas. Diseño, SEO técnico y performance para atraer y vender más.",
-  ogImage = "/Web-Inovasore.webp",
+  ogImage = "/Web-Novasore.jpg",
+  noindex = false,
 } = Astro.props;
 
-const pathname = Astro.url?.pathname ?? "/";
 ---
 
 <!doctype html>
@@ -43,11 +44,14 @@ const pathname = Astro.url?.pathname ?? "/";
       ogTitle={ogTitle}
       ogDescription={ogDescription}
       ogImage={ogImage}
+      noindex={noindex}
     />
 
     <!-- Favicon -->
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/Icono.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#000000" />
 
     <!-- Instrument Sans (local): precarga del subconjunto latino -->
@@ -58,19 +62,6 @@ const pathname = Astro.url?.pathname ?? "/";
       href={instrumentSansLatin}
       crossorigin
     />
-
-    {
-      pathname === "/" && (
-        <>
-          <link
-            rel="preload"
-            as="image"
-            href={vectorBgUrl}
-            fetchpriority="high"
-          />
-        </>
-      )
-    }
   </head>
 
   <body id="top">
@@ -80,7 +71,7 @@ const pathname = Astro.url?.pathname ?? "/";
     </main>
     <Footer />
     <!-- Disparador de .reveal: solo añade .is-in al entrar en pantalla.
-         La animación es CSS (global.css), la misma del hero. -->
+         La transición es CSS (animations.css). -->
     <script is:inline>
       (() => {
         if (!document.documentElement.classList.contains("js-reveal")) return;
@@ -92,10 +83,14 @@ const pathname = Astro.url?.pathname ?? "/";
               io.unobserve(entry.target);
             }
           },
-          { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
+          { rootMargin: "0px 0px -10% 0px", threshold: 0.01 },
         );
         document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
       })();
+    </script>
+    <!-- Velocidad uniforme del Flow Border (.btn-flow) -->
+    <script>
+      import "../scripts/flow-border";
     </script>
   </body>
 </html>

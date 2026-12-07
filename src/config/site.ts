@@ -29,10 +29,15 @@ export const site = {
     instagram: 'https://www.instagram.com/novasore/',
     x: 'https://x.com/novasoreTech',
   },
-  /** Promoción de las cintas azules (DiscountBanner y MacbookSection). Se muestra en mayúsculas. */
+  /**
+   * Promoción de las cintas azules (DiscountBanner y MacbookSection). Se
+   * muestra en mayúsculas y solo hasta `endDate` (incluido, hora de
+   * Ecuador). Para una promoción nueva: cambiar los tres campos.
+   */
   promo: {
-    label: 'Descuento del 15 %',
+    label: 'Descuento del 15%',
     until: 'hasta el 20 de noviembre',
+    endDate: '2026-11-20',
   },
   location: {
     city: 'Ambato',
@@ -45,4 +50,14 @@ export const site = {
 export function whatsappUrl(message?: string): string {
   const base = `https://wa.me/${site.whatsapp.number}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}
+
+/** Momento en que termina una promoción: fin del día `endDate` en Ecuador (UTC−5). */
+export function promoEnd(endDate: string): Date {
+  return new Date(`${endDate}T23:59:59-05:00`);
+}
+
+/** ¿La promoción sigue vigente? Sin fecha de fin, se considera desactivada. */
+export function isPromoActive(endDate?: string, now = new Date()): boolean {
+  return !!endDate && promoEnd(endDate) > now;
 }

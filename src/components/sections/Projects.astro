@@ -1,6 +1,16 @@
 ---
 import { Picture } from "astro:assets";
-import { projects } from "../../data/projects";
+import { projects as allProjects } from "../../data/projects";
+
+// Portada: solo los proyectos destacados (`featured` en data/projects.ts).
+const projects = allProjects.filter((project) => project.featured);
+
+// Mini caso de estudio: solo los campos con contenido.
+const caseFields = [
+  ["reto", "Reto"],
+  ["solucion", "Solución"],
+  ["resultado", "Resultado"],
+] as const;
 
 // Anchos de las variantes: solo hasta el tamaño real de cada imagen (no se amplía).
 const variantWidths = (max: number) =>
@@ -12,19 +22,19 @@ const variantWidths = (max: number) =>
   <div class="container container--wide projects__inner">
     <span
       class="section-tag projects__tag projects__tag--dark reveal"
-      style="--reveal-delay:.06s;--reveal-duration:.45s;--reveal-distance:10px"
+      style="--reveal-delay:.06s"
     >
       Proyectos
     </span>
     <h2
       class="projects__title reveal"
-      style="--reveal-delay:.14s;--reveal-duration:.55s;--reveal-distance:14px"
+      style="--reveal-delay:.14s"
     >
       Proyectos <span class="highlight text-gradient text-gradient--light">recientes</span>
     </h2>
     <p
       class="projects__subtitle reveal"
-      style="--reveal-delay:.22s;--reveal-duration:.45s;--reveal-distance:10px"
+      style="--reveal-delay:.22s"
     >
       Algunos de los sitios y plataformas que hemos construido para nuestros
       clientes.
@@ -34,13 +44,22 @@ const variantWidths = (max: number) =>
          encima; la de abajo se reduce y oscurece (animation-timeline). -->
     <ol class="pstack" role="list" style={`--n:${projects.length}`}>
       {
-        projects.map((project, i) => (
+        projects.map((project, i) => {
+          // Con URL real: enlace a otra pestaña. Sin URL: tarjeta sin enlace.
+          const Card = project.url ? "a" : "div";
+          return (
           <li class="pstack__item" style={`--i:${i}`}>
-            <a
+            <Card
               class="pcard"
-              href={project.href}
-              aria-label={`Ver proyecto: ${project.title}`}
-              data-pcard
+              {...(project.url
+                ? {
+                    href: project.url,
+                    target: "_blank",
+                    rel: "noopener",
+                    "aria-label": `Ver proyecto: ${project.title} (se abre en otra pestaña)`,
+                    "data-pcard": "",
+                  }
+                : {})}
             >
               <Picture
                 src={project.image}
@@ -61,6 +80,18 @@ const variantWidths = (max: number) =>
                     <span class="pcard__category">{project.category}</span>
                   </h3>
                   <p class="pcard__desc">{project.description}</p>
+                  {caseFields.some(([key]) => project[key]) && (
+                    <dl class="pcard__case">
+                      {caseFields.map(([key, label]) =>
+                        project[key] ? (
+                          <div class="pcard__case-row">
+                            <dt>{label}</dt>
+                            <dd>{project[key]}</dd>
+                          </div>
+                        ) : null,
+                      )}
+                    </dl>
+                  )}
                 </div>
                 <ul class="pcard__chips" role="list">
                   {project.chips.map((chip) => (
@@ -72,22 +103,25 @@ const variantWidths = (max: number) =>
 
               <span class="pcard__shade" aria-hidden="true" />
 
-              <span class="pcard__cta" aria-hidden="true" data-pcard-cta>
-                Ver proyecto
-                <svg viewBox="0 0 20 20" width="16" height="16">
-                  <path
-                    d="M6 14 14 6M7.5 6H14v6.5"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </span>
-            </a>
+              {project.url && (
+                <span class="pcard__cta" aria-hidden="true" data-pcard-cta>
+                  Ver proyecto
+                  <svg viewBox="0 0 20 20" width="16" height="16">
+                    <path
+                      d="M6 14 14 6M7.5 6H14v6.5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              )}
+            </Card>
           </li>
-        ))
+          );
+        })
       }
     </ol>
   </div>
@@ -429,6 +463,35 @@ const variantWidths = (max: number) =>
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+
+    /* Mini caso de estudio (reto / solución / resultado) */
+    .pcard__case {
+      margin: 10px 0 0;
+      display: grid;
+      gap: 4px;
+      max-width: 62ch;
+      font-size: var(--text-small);
+      line-height: var(--leading-snug);
+      color: rgb(255 255 255 / 0.9);
+    }
+
+    .pcard__case-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pcard__case dt {
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .pcard__case dt::after {
+      content: ":";
+    }
+
+    .pcard__case dd {
+      margin: 0;
     }
 
     .pcard__chips {

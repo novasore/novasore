@@ -1,0 +1,33 @@
+<svg width="1920" height="740" viewBox="0 0 1920 740" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Misma geometría que Vectorbg.svg, con líneas sólidas: máscara de la cuadrícula que se ilumina con el cursor (Hero.astro) -->
+<path d="M-41.3718 0H-40.7468V740H-41.3718V0Z" fill="#fff"/>
+<path d="M996.881 0H997.506V740H996.881V0Z" fill="#fff"/>
+<path d="M53.0148 0H53.6398V740H53.0148V0Z" fill="#fff"/>
+<path d="M1091.27 0H1091.89V740H1091.27V0Z" fill="#fff"/>
+<path d="M147.401 0H148.026V740H147.401V0Z" fill="#fff"/>
+<path d="M1185.65 0H1186.28V740H1185.65V0Z" fill="#fff"/>
+<path d="M241.788 0H242.413V740H241.788V0Z" fill="#fff"/>
+<path d="M1280.04 0H1280.67V740H1280.04V0Z" fill="#fff"/>
+<path d="M336.175 0H336.8V740H336.175V0Z" fill="#fff"/>
+<path d="M1374.43 0H1375.05V740H1374.43V0Z" fill="#fff"/>
+<path d="M430.561 0H431.186V740H430.561V0Z" fill="#fff"/>
+<path d="M1468.81 0H1469.44V740H1468.81V0Z" fill="#fff"/>
+<path d="M524.948 0H525.573V740H524.948V0Z" fill="#fff"/>
+<path d="M1563.2 0H1563.83V740H1563.2V0Z" fill="#fff"/>
+<path d="M619.334 0H619.959V740H619.334V0Z" fill="#fff"/>
+<path d="M1657.59 0H1658.21V740H1657.59V0Z" fill="#fff"/>
+<path d="M713.721 0H714.346V740H713.721V0Z" fill="#fff"/>
+<path d="M1751.97 0H1752.6V740H1751.97V0Z" fill="#fff"/>
+<path d="M808.108 0H808.733V740H808.108V0Z" fill="#fff"/>
+<path d="M1846.36 0H1846.99V740H1846.36V0Z" fill="#fff"/>
+<path d="M902.494 0H903.119V740H902.494V0Z" fill="#fff"/>
+<path d="M1940.75 0H1941.37V740H1940.75V0Z" fill="#fff"/>
+<path d="M-67 323.125L-67 322.5L1967 322.5V323.125L-67 323.125Z" fill="#fff"/>
+<path d="M-67 228.75L-67 228.125L1967 228.125V228.75L-67 228.75Z" fill="#fff"/>
+<path d="M-67 134.375L-67 133.75L1967 133.75V134.375L-67 134.375Z" fill="#fff"/>
+<path d="M-67 40L-67 39.375L1967 39.375V40L-67 40Z" fill="#fff"/>
+<path d="M-67 700.625L-67 700H1967V700.625H-67Z" fill="#fff"/>
+<path d="M-67 606.25L-67 605.625L1967 605.625V606.25L-67 606.25Z" fill="#fff"/>
+<path d="M-67 511.875L-67 511.25L1967 511.25V511.875L-67 511.875Z" fill="#fff"/>
+<path d="M-67 417.5L-67 416.875L1967 416.875V417.5L-67 417.5Z" fill="#fff"/>
+</svg>
