@@ -1,0 +1,122 @@
+/* ==== Tarjetas que se apilan al hacer scroll (Servicios, Proceso) ====
+   Marcado:
+     <ol class="stack" data-stack>
+       <li class="stack__item" style="--i:0"><article class="stack__card">…
+   Variables (en la lista o un ancestro):
+     --stack-top   top de la 1.ª tarjeta fija
+     --stack-step  cuánto baja cada tarjeta siguiente (deja ver el borde de
+                   las de atrás)
+     --stack-gap   separación entre tarjetas sin apilar
+   Modificador .stack--from-md: sin apilado en < 768px (lista normal).
+   - Cada tarjeta es sticky con un `top` creciente; la que queda atrás se
+     reduce a 0.96 y se oscurece (velo ::after).
+   - Con scroll-driven animations: animation-timeline sobre la línea de
+     tiempo de la lista; los rangos (--stack-start/--stack-end) los calcula
+     src/scripts/stack-cards.ts al cargar y al cambiar de tamaño.
+   - Sin soporte: IntersectionObserver alterna .is-covered (transición).
+   - Movimiento reducido: lista normal, sin apilado ni escalado. */
+.stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* Mismo alto en todas: al apilarse, la de atrás no asoma por debajo */
+  grid-auto-rows: 1fr;
+  gap: var(--stack-gap, 24px);
+}
+
+.stack__item {
+  display: grid;
+  scroll-margin-top: var(--stack-top, 24px);
+}
+
+.stack__card {
+  position: relative;
+  transform-origin: 50% 0;
+}
+
+/* Velo que oscurece la tarjeta cuando otra la cubre */
+.stack__card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stack {
+    /* Espacio extra al final: la pila completa se sostiene un momento */
+    padding-bottom: clamp(32px, 8vh, 96px);
+    view-timeline: --stack block;
+  }
+
+  .stack__item {
+    position: sticky;
+    top: calc(var(--stack-top, 24px) + var(--i, 0) * var(--stack-step, 20px));
+  }
+
+  .stack.is-stack-sda .stack__item:not(:last-child) .stack__card,
+  .stack.is-stack-sda .stack__item:not(:last-child) .stack__card::after {
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --stack;
+    animation-range: cover var(--stack-start) cover var(--stack-end);
+  }
+
+  .stack.is-stack-sda .stack__item:not(:last-child) .stack__card {
+    animation-name: stack-recede;
+  }
+
+  .stack.is-stack-sda .stack__item:not(:last-child) .stack__card::after {
+    animation-name: stack-dim;
+  }
+
+  .stack.is-stack-io .stack__card {
+    transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .stack.is-stack-io .stack__card::after {
+    transition: opacity 0.5s ease;
+  }
+
+  .stack.is-stack-io .stack__card.is-covered {
+    scale: 0.96;
+  }
+
+  .stack.is-stack-io .stack__card.is-covered::after {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 767px) {
+  .stack--from-md {
+    grid-auto-rows: auto;
+    padding-bottom: 0;
+  }
+
+  .stack--from-md .stack__item {
+    position: static;
+  }
+}
+
+@keyframes stack-recede {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 0.96;
+  }
+}
+
+@keyframes stack-dim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.45;
+  }
+}

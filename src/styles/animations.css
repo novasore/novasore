@@ -65,7 +65,7 @@
 }
 
 /* ==== Microanimaciones de íconos (hover en tarjetas) ====
-   Las usan Services, Process, WhyUs y PaginasWebHero. */
+   Las usan Services, WhyUs y PaginasWebHero. */
 @keyframes bounce-rotate {
   0%,
   100% {

@@ -5,11 +5,9 @@
  * hacer scroll: cada una es sticky con un `top` creciente y la que queda
  * atrás se reduce y se oscurece un poco.
  *
- * - Navegadores con scroll-driven animations: `animation-timeline` sobre la
- *   línea de tiempo de la lista; el script solo mide las posiciones al
- *   cargar y al cambiar de tamaño (nada de lecturas de layout por frame).
- * - Sin soporte: IntersectionObserver alterna `.is-covered` (transición CSS).
- * - Movimiento reducido: lista normal, sin apilado ni escalado.
+ * El apilado es compartido con Proceso: estilos en src/styles/stack.css y
+ * script en src/scripts/stack-cards.ts (scroll-driven animations con
+ * respaldo de IntersectionObserver; sin apilado con movimiento reducido).
  *
  * Íconos lineales de Lucide (ISC), en línea y decorativos.
  */
@@ -72,11 +70,11 @@ const ctaHref = whatsappUrl(
         </div>
       </header>
 
-      <ol class="svc__list" role="list" data-svc-list>
+      <ol class="stack" role="list" data-stack>
         {
           items.map((service) => (
-            <li class="svc-item" id={service.id} style={`--i:${service.index}`}>
-              <article class="svc-card" aria-labelledby={`${service.id}-title`}>
+            <li class="stack__item" id={service.id} style={`--i:${service.index}`}>
+              <article class="stack__card svc-card" aria-labelledby={`${service.id}-title`}>
                 <span
                   class="svc-card__icon"
                   style={`--icon-bg:${service.color}`}
@@ -205,24 +203,8 @@ const ctaHref = whatsappUrl(
     color: #7c8391;
   }
 
-  /* ---------- Tarjetas ---------- */
-  .svc__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    /* Mismo alto en todas: al apilarse, la de atrás no asoma por debajo */
-    grid-auto-rows: 1fr;
-    gap: var(--stack-gap);
-  }
-
-  .svc-item {
-    display: grid;
-    scroll-margin-top: var(--stack-top);
-  }
-
+  /* ---------- Tarjetas (apilado: stack.css) ---------- */
   .svc-card {
-    position: relative;
     display: grid;
     /* Las etiquetas van al pie: el alto extra (filas iguales) queda en medio */
     grid-template-rows: auto auto auto auto 1fr;
@@ -231,18 +213,6 @@ const ctaHref = whatsappUrl(
     border: 1px solid var(--svc-border);
     border-radius: 16px;
     background: var(--svc-card);
-    transform-origin: 50% 0;
-  }
-
-  /* Velo que oscurece la tarjeta cuando otra la cubre */
-  .svc-card::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    background: #000;
-    opacity: 0;
-    pointer-events: none;
   }
 
   /* Borde y resplandor interno de hover (solo opacity) */
@@ -320,73 +290,6 @@ const ctaHref = whatsappUrl(
     color: var(--svc-muted);
   }
 
-  /* ---------- Apilado (solo con movimiento permitido) ---------- */
-  @media (prefers-reduced-motion: no-preference) {
-    .svc__list {
-      /* Espacio extra al final: la pila completa se sostiene un momento */
-      padding-bottom: clamp(32px, 8vh, 96px);
-      view-timeline: --svc-list block;
-    }
-
-    .svc-item {
-      position: sticky;
-      top: calc(var(--stack-top) + var(--i) * var(--stack-step));
-    }
-
-    /* Scroll-driven: rangos en px que calcula el script (--svc-start/end) */
-    .svc__list.is-stack-sda .svc-item:not(:last-child) .svc-card,
-    .svc__list.is-stack-sda .svc-item:not(:last-child) .svc-card::after {
-      animation-duration: auto;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --svc-list;
-      animation-range: cover var(--svc-start) cover var(--svc-end);
-    }
-
-    .svc__list.is-stack-sda .svc-item:not(:last-child) .svc-card {
-      animation-name: svc-recede;
-    }
-
-    .svc__list.is-stack-sda .svc-item:not(:last-child) .svc-card::after {
-      animation-name: svc-dim;
-    }
-
-    /* Respaldo con IntersectionObserver */
-    .svc__list.is-stack-io .svc-card {
-      transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-    }
-
-    .svc__list.is-stack-io .svc-card::after {
-      transition: opacity 0.5s ease;
-    }
-
-    .svc__list.is-stack-io .svc-card.is-covered {
-      scale: 0.96;
-    }
-
-    .svc__list.is-stack-io .svc-card.is-covered::after {
-      opacity: 0.45;
-    }
-  }
-
-  @keyframes svc-recede {
-    from {
-      scale: 1;
-    }
-    to {
-      scale: 0.96;
-    }
-  }
-
-  @keyframes svc-dim {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 0.45;
-    }
-  }
-
   /* ---------- Móvil / tablet ---------- */
   @media (min-width: 901px) and (max-height: 600px) {
     .svc__intro {
@@ -453,66 +356,5 @@ const ctaHref = whatsappUrl(
 </style>
 
 <script>
-  /**
-   * Apilado de tarjetas. Mide una vez (y al cambiar de tamaño) dónde se
-   * fija cada tarjeta y en qué tramo de scroll la siguiente la cubre:
-   * de que la siguiente empieza a taparla a que se fija en su sitio.
-   */
-  const list = document.querySelector<HTMLElement>("[data-svc-list]");
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  if (list && !reduced.matches) {
-    const items = [...list.querySelectorAll<HTMLElement>(":scope > .svc-item")];
-    const cards = items.map((li) => li.querySelector<HTMLElement>(".svc-card")!);
-    const sda = CSS.supports("animation-timeline: view()");
-    let observers: IntersectionObserver[] = [];
-
-    const measure = () => {
-      const vh = window.innerHeight;
-      const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
-      const tops = items.map((li) => parseFloat(getComputedStyle(li).top) || 0);
-      const heights = items.map((li) => li.offsetHeight);
-      // Posición natural (sin sticky) de cada tarjeta dentro de la lista
-      const offsets: number[] = [];
-      heights.reduce((acc, h, i) => ((offsets[i] = acc), acc + h + gap), 0);
-
-      if (sda) {
-        // "cover 0" = el borde superior de la lista toca el fondo de la pantalla
-        for (let i = 0; i < items.length - 1; i++) {
-          const start = offsets[i] + gap - tops[i] + vh;
-          const end = Math.max(start + 1, offsets[i + 1] - tops[i + 1] + vh);
-          cards[i].style.setProperty("--svc-start", `${start}px`);
-          cards[i].style.setProperty("--svc-end", `${end}px`);
-        }
-        list.classList.add("is-stack-sda");
-        return;
-      }
-
-      for (const io of observers) io.disconnect();
-      observers = [];
-      for (let i = 0; i < items.length - 1; i++) {
-        // Franja superior de la pantalla hasta la mitad de la tarjeta i:
-        // cuando la siguiente entra en ella, la tarjeta i queda cubierta.
-        const limit = tops[i] + heights[i] / 2;
-        const io = new IntersectionObserver(
-          ([entry]) => {
-            cards[i].classList.toggle("is-covered", entry.boundingClientRect.top < limit);
-          },
-          { rootMargin: `0px 0px ${-(vh - limit)}px 0px` },
-        );
-        io.observe(items[i + 1]);
-        observers.push(io);
-      }
-      list.classList.add("is-stack-io");
-    };
-
-    measure();
-    let frame = 0;
-    const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
-    };
-    new ResizeObserver(schedule).observe(list);
-    window.addEventListener("resize", schedule, { passive: true });
-  }
+  import "../../scripts/stack-cards";
 </script>

@@ -1,312 +1,290 @@
 ﻿---
-import Icon from "../ui/Icon.astro";
+/**
+ * "Nuestro proceso" (#proceso): encabezado centrado y cinco pasos en
+ * tarjetas que se apilan al hacer scroll (desde 768px). El apilado es el
+ * mismo de Servicios: src/styles/stack.css + src/scripts/stack-cards.ts.
+ * En móvil y con movimiento reducido es una lista normal.
+ */
+import { processSteps } from "../../data/proceso";
+
+const steps = processSteps.map((step, index) => ({
+  ...step,
+  index,
+  number: String(index + 1).padStart(2, "0"),
+}));
 ---
 
-<section class="process" id="proceso">
-  <div class="process__bg" aria-hidden="true"></div>
-  <div class="container container--center process__inner">
-    <div
-      class="section-tag process__tag reveal"
-      style="--reveal-delay:.08s;border:1px solid #1B56FD !important"
-    >
-      Nuestro proceso
-    </div>
-    <h2
-      class="process__title reveal"
-      style="--reveal-delay:.16s"
-    >
-      Cómo <span class="highlight text-gradient">trabajamos</span>
-    </h2>
-    <p
-      class="process__subtitle reveal"
-      style="--reveal-delay:.24s"
-    >
-      Un proceso claro, de la primera reunión a la entrega, para que siempre
-      sepas en qué etapa está tu proyecto.
-    </p>
+<section class="process" id="proceso" aria-labelledby="process-title">
+  <div class="container container--medium process__inner">
+    <header class="process__head">
+      <p class="section-tag process__tag reveal" style="--reveal-delay:.04s">
+        Nuestro proceso
+      </p>
+      <h2 class="process__title reveal" id="process-title" style="--reveal-delay:.12s">
+        De la idea al lanzamiento,
+        <span class="process__title-accent text-gradient">te acompañamos en cada paso</span>
+      </h2>
+      <p class="process__lead reveal" style="--reveal-delay:.2s">
+        Un proceso claro y transparente: siempre sabes qué estamos haciendo,
+        cuándo lo entregamos y qué sigue.
+      </p>
+    </header>
 
-    <div class="process__grid">
-      <article
-        class="process__card reveal"
-        style="--reveal-delay:.06s"
-      >
-        <div class="process__icon" aria-hidden="true">
-          <Icon name="star" />
-        </div>
-        <div class="process__badge">Paso 01</div>
-        <h3 class="process__card-title">Descubrimiento</h3>
-        <p class="process__card-desc">
-          Conocemos tu negocio, tus clientes y lo que quieres lograr.
-        </p>
-      </article>
-
-      <article
-        class="process__card reveal"
-        style="--reveal-delay:.12s"
-      >
-        <div class="process__icon" aria-hidden="true">
-          <Icon name="design_services" />
-        </div>
-        <div class="process__badge">Paso 02</div>
-        <h3 class="process__card-title">Diseño</h3>
-        <p class="process__card-desc">
-          Te presentamos una propuesta visual basada en lo que descubrimos
-          juntos.
-        </p>
-      </article>
-
-      <article
-        class="process__card reveal"
-        style="--reveal-delay:.18s"
-      >
-        <div class="process__icon" aria-hidden="true">
-          <Icon name="code" />
-        </div>
-        <div class="process__badge">Paso 03</div>
-        <h3 class="process__card-title">Desarrollo y pruebas</h3>
-        <p class="process__card-desc">
-          Construimos tu proyecto y lo probamos en celulares, tablets y
-          computadoras.
-        </p>
-      </article>
-
-      <article
-        class="process__card reveal"
-        style="--reveal-delay:.24s"
-      >
-        <div class="process__icon" aria-hidden="true">
-          <Icon name="rocket_launch" />
-        </div>
-        <div class="process__badge">Paso 04</div>
-        <h3 class="process__card-title">Lanzamiento y soporte</h3>
-        <p class="process__card-desc">
-          Lo publicamos y te acompañamos después de la entrega.
-        </p>
-      </article>
-    </div>
-  </div>
-
-  <style>
-    .process {
-      /* Abajo: aire entre los pasos y el divisor de proyectos */
-      padding: var(--section-padding-y) 0 var(--section-padding-y-loose);
-      position: relative;
-      /* clip (no hidden): no crea un contenedor de scroll, así funciona
-         animation-timeline: view(). flow-root conserva el BFC de hidden. */
-      overflow: clip;
-      display: flow-root;
-      background: var(--color-bg);
-      color: var(--color-text);
-      isolation: isolate;
-    }
-
-    /* Merged .dark .process::before content here */
-    .process::before {
-      content: "";
-      position: absolute;
-      pointer-events: none;
-      z-index: -1;
-      inset: -10%;
-      background:
-        radial-gradient(
-          900px 600px at 85% 70%,
-          rgba(9, 115, 225, 0.18),
-          transparent 60%
-        ),
-        radial-gradient(
-          800px 520px at 10% 20%,
-          rgba(9, 115, 225, 0.08),
-          transparent 70%
-        );
-      filter: saturate(115%);
-      opacity: 0.55;
-      /* El resplandor se apaga antes de la unión recta con proyectos. Esta
-         capa sobresale 10% (inset), así que el borde de la sección está en
-         el 91,667% de su alto. */
-      -webkit-mask-image: linear-gradient(
-        to bottom,
-        #000 calc(91.667% - 280px),
-        transparent calc(91.667% - 40px)
-      );
-      mask-image: linear-gradient(
-        to bottom,
-        #000 calc(91.667% - 280px),
-        transparent calc(91.667% - 40px)
-      );
-    }
-
-    .process__title {
-      font-size: var(--text-h2);
-      font-weight: 600;
-      margin: clamp(4px, 2.8vh, 8px) auto clamp(7px, 2.2vh, 14px);
-      max-width: 28ch;
-      color: #fff;
-      line-height: var(--leading-heading);
-      letter-spacing: var(--tracking-h2);
-    }
-
-    .process__title .highlight {
-      display: inline-block;
-    }
-
-    .process__subtitle {
-      color: color-mix(in oklab, var(--color-text) 60%, transparent);
-      max-width: 60ch;
-      margin: 0 auto clamp(32px, 5.4vh, 40px);
-      font-size: var(--text-lead);
-      font-weight: 300;
-    }
-
-    .process__grid {
-      display: grid;
-      gap: 18px;
-      grid-template-columns: 1fr;
-      margin-top: clamp(24px, 4vw, 40px);
-    }
-
-    @media (min-width: 740px) {
-      .process__grid {
-        grid-template-columns: repeat(2, 1fr);
+    <ol class="stack stack--from-md process__list" role="list" data-stack>
+      {
+        steps.map((step) => (
+          <li class="stack__item reveal" style={`--i:${step.index}`}>
+            <article
+              class="stack__card pstep"
+              aria-labelledby={`pstep-${step.number}`}
+            >
+              <span class="pstep__tag">{step.tag}</span>
+              <span class="pstep__num" aria-hidden="true">
+                <span class="pstep__slash">/</span>
+                {step.number}
+              </span>
+              <div class="pstep__body">
+                <h3 class="pstep__title" id={`pstep-${step.number}`}>
+                  {step.title}
+                </h3>
+                <p class="pstep__desc">{step.description}</p>
+              </div>
+              <p class="pstep__note">{step.note}</p>
+            </article>
+          </li>
+        ))
       }
-    }
-
-    .process__card {
-      position: relative;
-      text-align: left;
-      padding: 20px 22px;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: linear-gradient(
-        180deg,
-        rgba(12, 14, 22, 0.92),
-        rgba(12, 14, 22, 0.86)
-      );
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-      transition:
-        transform 0.18s ease,
-        box-shadow 0.25s ease,
-        border-color 0.25s ease;
-    }
-
-    .process__card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 18px;
-      height: 4px;
-      width: 76px;
-      border-radius: 0 0 8px 8px;
-      pointer-events: none;
-      z-index: 2;
-      background: linear-gradient(90deg, #0973e1 0%, #0446ba 100%);
-      box-shadow: 0 8px 18px rgba(9, 115, 225, 0.35);
-      opacity: 0.95;
-    }
-
-    .process__card::after {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: inherit;
-      pointer-events: none;
-      z-index: 1;
-      background:
-        radial-gradient(
-          420px 260px at 110% 120%,
-          rgba(9, 115, 225, 0.12),
-          transparent 60%
-        ),
-        radial-gradient(
-          300px 220px at -8% 12%,
-          rgba(9, 115, 225, 0.06),
-          transparent 72%
-        );
-      mix-blend-mode: screen;
-      opacity: 0.24;
-      transition: opacity 0.25s ease;
-    }
-
-    .process__card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(59, 130, 246, 0.35);
-      box-shadow:
-        0 10px 30px rgba(0, 0, 0, 0.25),
-        inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      filter: saturate(112%) brightness(1.02);
-    }
-
-    .process__icon {
-      position: relative;
-      width: 44px;
-      height: 45px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      font-size: 20px;
-      margin-bottom: 8px;
-      background: var(--color-primary);
-      color: #fff;
-      border: none;
-      box-shadow: none;
-      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .process__icon .icon {
-      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .process__card:hover .process__icon {
-      transform: scale(1.1);
-    }
-
-    .process__card:nth-child(1):hover .process__icon .icon {
-      animation: bounce-rotate 0.6s ease;
-    }
-
-    .process__card:nth-child(2):hover .process__icon .icon {
-      animation: pulse-scale 0.5s ease;
-    }
-
-    .process__card:nth-child(3):hover .process__icon .icon {
-      animation: shake 0.5s ease;
-    }
-
-    .process__card:nth-child(4):hover .process__icon .icon {
-      animation: bounce-rotate 0.6s ease;
-    }
-
-    .process__badge {
-      position: absolute;
-      right: 14px;
-      top: 12px;
-      padding: 0.5rem 1rem;
-      border-radius: 999px;
-      font-size: var(--text-small);
-      font-weight: 400;
-      color: var(--color-text);
-      background: color-mix(in oklab, var(--surface, #121826) 40%, transparent);
-      border: 1px solid var(--border);
-      opacity: 0.9;
-    }
-
-    .process__card-title {
-      font-size: var(--text-h3);
-      font-weight: 600;
-      color: #fff;
-      line-height: var(--leading-snug);
-      letter-spacing: var(--tracking-h3);
-    }
-
-    .process__card-desc {
-      color: #d6e0ef;
-      font-size: var(--text-body);
-      margin-top: 0.35rem;
-      font-weight: 300;
-      line-height: 1.4;
-    }
-
-    .process__bg {
-      display: none !important;
-    }
-  </style>
+    </ol>
+  </div>
 </section>
+
+<style>
+  .process {
+    --pstep-bg: #0b0e12;
+    --pstep-border: rgb(255 255 255 / 0.08);
+    --pstep-muted: #a1a7b3; /* 8,1:1 sobre --pstep-bg */
+    /* #6B7280 da 4:1 sobre --pstep-bg (no llega a AA): un poco más claro,
+       5:1 */
+    --pstep-faint: #7c8391;
+
+    /* Apilado (stack.css): la 1.ª tarjeta se fija a 120px y cada una baja
+       16px más que la anterior */
+    --stack-top: 120px;
+    --stack-step: 16px;
+    --stack-gap: 24px;
+
+    /* Abajo: aire entre los pasos y el divisor de proyectos */
+    padding: var(--section-padding-y) 0 var(--section-padding-y-loose);
+    position: relative;
+    /* clip (no hidden): no crea un contenedor de scroll, así funcionan el
+       sticky y animation-timeline. flow-root conserva el BFC de hidden. */
+    overflow: clip;
+    display: flow-root;
+    background: var(--color-bg);
+    color: var(--color-text);
+    isolation: isolate;
+  }
+
+  /* Resplandor azul de fondo */
+  .process::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: -10%;
+    background:
+      radial-gradient(900px 600px at 85% 70%, rgba(9, 115, 225, 0.18), transparent 60%),
+      radial-gradient(800px 520px at 10% 20%, rgba(9, 115, 225, 0.08), transparent 70%);
+    filter: saturate(115%);
+    opacity: 0.55;
+    /* El resplandor se apaga antes de la unión recta con proyectos. Esta
+       capa sobresale 10% (inset), así que el borde de la sección está en
+       el 91,667% de su alto. */
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 calc(91.667% - 280px),
+      transparent calc(91.667% - 40px)
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(91.667% - 280px),
+      transparent calc(91.667% - 40px)
+    );
+  }
+
+  /* ---------- Encabezado (centrado) ---------- */
+  .process__head {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    margin-bottom: clamp(40px, 6vw, 64px);
+  }
+
+  .process__tag {
+    margin: 0;
+  }
+
+  .process__title {
+    margin: 16px 0 0;
+    font-size: var(--text-h2);
+    font-weight: 600;
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-h2);
+    color: #fff;
+  }
+
+  .process__title-accent {
+    display: block;
+  }
+
+  /* Desde tablet la segunda línea va entera (en móvil fluye natural) */
+  @media (min-width: 768px) {
+    .process__title-accent {
+      white-space: nowrap;
+    }
+  }
+
+  .process__lead {
+    margin: 20px auto 0;
+    max-width: 560px;
+    font-size: var(--text-lead);
+    line-height: var(--leading-body);
+    color: var(--pstep-muted);
+  }
+
+  /* ---------- Tarjeta de cada paso ---------- */
+  .pstep {
+    display: grid;
+    grid-template-columns: 140px 80px minmax(0, 1fr) 140px;
+    column-gap: 24px;
+    align-items: start;
+    /* El alto extra (filas iguales) queda abajo, no entre filas */
+    align-content: start;
+    padding: clamp(32px, 3.4vw, 48px) clamp(28px, 3.4vw, 48px);
+    border: 1px solid var(--pstep-border);
+    border-radius: 16px;
+    background: var(--pstep-bg);
+  }
+
+  .pstep__tag {
+    justify-self: start;
+    padding: 6px 12px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 999px;
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-small);
+    white-space: nowrap;
+    color: #fff;
+  }
+
+  .pstep__num {
+    font-size: var(--text-h3-lg);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: var(--tracking-h3);
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+  }
+
+  .pstep__slash {
+    color: var(--color-primary);
+  }
+
+  .pstep__title {
+    margin: 0;
+    font-size: var(--text-h3);
+    font-weight: 500;
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-h3);
+    color: #fff;
+  }
+
+  /* Sangría respecto al título, como en la referencia */
+  .pstep__desc {
+    margin: 12px 0 0 24px;
+    max-width: 520px;
+    font-size: var(--text-body);
+    line-height: 1.6;
+    color: var(--pstep-muted);
+  }
+
+  .pstep__note {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+    text-align: right;
+    color: var(--pstep-faint);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* Fila vacía al final de la lista (mismo alto que una tarjeta): la pila
+     completa, con la última tarjeta entera, se sostiene antes de seguir
+     hacia Proyectos. Solo cuando hay apilado. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    .process__list::after {
+      content: "";
+    }
+  }
+
+  /* Tablet: la nota pasa debajo del contenido */
+  @media (max-width: 1023px) {
+    .pstep {
+      grid-template-columns: 120px 64px minmax(0, 1fr);
+    }
+
+    .pstep__note {
+      grid-column: 3;
+      margin-top: 16px;
+      text-align: left;
+    }
+  }
+
+  /* Pantallas bajas: la pila empieza más arriba */
+  @media (max-height: 760px) {
+    .process {
+      --stack-top: 88px;
+      --stack-step: 12px;
+    }
+  }
+
+  /* Móvil: lista normal (sin apilado, ver .stack--from-md); cada tarjeta en
+     vertical: etiqueta y número arriba, luego título, descripción y nota */
+  @media (max-width: 767px) {
+    .process {
+      --stack-gap: 16px;
+    }
+
+    .pstep {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .pstep__body,
+    .pstep__note {
+      grid-column: 1 / -1;
+    }
+
+    .pstep__body {
+      margin-top: 20px;
+    }
+
+    .pstep__desc {
+      margin-left: 0;
+    }
+
+    .pstep__note {
+      margin-top: 16px;
+      text-align: left;
+    }
+  }
+</style>
+
+<script>
+  import "../../scripts/stack-cards";
+</script>
