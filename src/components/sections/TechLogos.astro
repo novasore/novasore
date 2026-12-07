@@ -24,7 +24,14 @@ const items = tecnologias.map((tech) => {
 ---
 
 <div class="tech" id="tecnologias">
-  <p class="tech__lead reveal">Construimos con tecnologías modernas y probadas</p>
+  <!-- h3: bloque dentro de "Nuestra misión" (h2) -->
+  <h3 class="tech__title reveal">
+    Construimos con tecnologías
+    <span class="text-gradient text-gradient--light">modernas y probadas</span>
+  </h3>
+  <p class="tech__lead reveal" style="--reveal-delay:.04s">
+    Elegimos la herramienta adecuada para cada&nbsp;proyecto, no al revés.
+  </p>
 
   <div class="tech__marquee reveal" style="--reveal-delay:.08s">
     <div class="tech__track">
@@ -38,16 +45,14 @@ const items = tecnologias.map((tech) => {
           >
             {items.map((tech) => (
               <li class="tech__item" style={`--brand:${tech.color}`}>
-                {!tech.wordmark && (
-                  <svg
-                    class="tech__icon"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path d={tech.path} />
-                  </svg>
-                )}
+                <svg
+                  class="tech__icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d={tech.path} />
+                </svg>
                 <span class="tech__name">{tech.name}</span>
               </li>
             ))}
@@ -61,7 +66,7 @@ const items = tecnologias.map((tech) => {
 <style>
   .tech {
     --tech-gap: 64px;
-    --tech-icon: 28px;
+    --tech-icon: 32px;
     --tech-muted: #6b7280;
 
     /* Separación con el video: por debajo de su sombra (~70px) */
@@ -69,16 +74,27 @@ const items = tecnologias.map((tech) => {
     scroll-margin-top: clamp(72px, 14vw, 120px);
   }
 
-  .tech__lead {
+  /* Título del bloque: 22px (móvil) → 28px, con la segunda parte en el
+     degradado de la marca para fondos claros (≥ 3:1 en todo el degradado) */
+  .tech__title {
     margin: 0;
-    font-size: var(--text-body);
-    font-weight: 500;
+    font-size: var(--text-h3-lg);
+    font-weight: 600;
     line-height: var(--leading-snug);
+    letter-spacing: -0.01em;
     color: var(--color-text-dark);
+    text-wrap: balance;
+  }
+
+  .tech__lead {
+    margin: 8px 0 0;
+    font-size: var(--text-body);
+    line-height: var(--leading-snug);
+    color: var(--color-text-muted-light);
   }
 
   .tech__marquee {
-    margin-top: clamp(24px, 3vw, 32px);
+    margin-top: 32px;
     overflow: hidden;
     -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
     mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
@@ -88,7 +104,7 @@ const items = tecnologias.map((tech) => {
     display: flex;
     width: max-content;
     animation-name: tech-scroll;
-    animation-duration: 40s;
+    animation-duration: 60s; /* ~40 px/s en escritorio */
     animation-timing-function: linear;
     animation-iteration-count: infinite;
   }
@@ -126,7 +142,7 @@ const items = tecnologias.map((tech) => {
   }
 
   .tech__name {
-    font-size: var(--text-lead);
+    font-size: var(--text-h3); /* ~20–22px */
     font-weight: 600;
     line-height: 1;
     letter-spacing: var(--tracking-h3);
@@ -147,10 +163,6 @@ const items = tecnologias.map((tech) => {
       color: var(--color-text-dark);
     }
 
-    /* Sin ícono (wordmark): el nombre toma el color de marca */
-    .tech__item:hover .tech__name:only-child {
-      color: var(--brand);
-    }
   }
 
   @keyframes tech-scroll {
@@ -165,11 +177,11 @@ const items = tecnologias.map((tech) => {
   @media (max-width: 767px) {
     .tech {
       --tech-gap: 48px;
-      --tech-icon: 22px;
+      --tech-icon: 24px;
     }
 
     .tech__name {
-      font-size: var(--text-body);
+      font-size: var(--text-lead); /* ~16–17px */
     }
   }
 
