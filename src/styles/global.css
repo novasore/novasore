@@ -157,8 +157,8 @@ body {
 
 /* === Fondo azul con cuadrícula ===
    Resplandor azul que baja desde arriba al centro (bg-hero.svg) y la
-   cuadrícula de líneas finas (Vectorbg.svg). Lo usan el hero de las páginas
-   internas (PageLayout) y "Por qué nosotros" (WhyUs).
+   cuadrícula de líneas finas (Vectorbg.svg). Lo usan el hero del inicio
+   (Hero), el de las páginas internas (PageLayout) y "Por qué nosotros" (WhyUs).
    - El fondo es un ::before con z-index 0: el contenido del elemento debe
      tener position (relative) para quedar encima.
    - .bg-blue-grid--fade: desvanece el fondo hacia los lados y hacia abajo
@@ -169,7 +169,10 @@ body {
      (--color-primary) en lugar del de bg-hero.svg. Forma y posición en
      variables (--bg-glow-rx/-ry/-y, --bg-glow-stops): por defecto, la misma
      elipse que bg-hero.svg; una sección puede cambiarlas y reutilizarlas
-     (p. ej. para iluminar la pestaña de NotchDivider con la misma luz). */
+     (p. ej. para iluminar la pestaña de NotchDivider con la misma luz).
+   - .bg-blue-grid--no-glow: solo la cuadrícula; el resplandor va en un
+     elemento .bg-blue-grid__glow dentro de la sección (el hero del inicio
+     lo mueve con el cursor). Mismo aspecto que .bg-blue-grid en reposo. */
 .bg-blue-grid {
   position: relative;
 }
@@ -233,6 +236,30 @@ body {
   opacity: 1;
 }
 
+.bg-blue-grid--no-glow::before {
+  background-image: url("../assets/backgrounds/Vectorbg.svg");
+}
+
+/* El resplandor de .bg-blue-grid en su propia capa (con --no-glow), para
+   poder moverlo con translate. Va debajo de la cuadrícula: el elemento
+   padre debe crear un contexto de apilamiento (p. ej. z-index: 0).
+   bg-hero-tall.svg es bg-hero.svg con 40 unidades más arriba (la elipse
+   sigue): al bajar hasta ~30 px no queda un borde negro arriba. A 1600 px
+   de ancho esas 40 unidades miden 33.33 px, así en reposo coincide con
+   .bg-blue-grid. */
+.bg-blue-grid__glow {
+  position: absolute;
+  top: calc(-100px / 3);
+  left: 0;
+  right: 0;
+  height: 660px;
+  z-index: -1;
+  pointer-events: none;
+  background: url("../assets/backgrounds/bg-hero-tall.svg") no-repeat center top / 1600px auto;
+  opacity: 0.95;
+  will-change: translate;
+}
+
 @media (max-width: 768px) {
   .bg-blue-grid::before {
     background-position:
@@ -291,8 +318,8 @@ body {
 
 /* === Vidrio oscuro (glassmorphism) ===
    Fondo translúcido con desenfoque de lo que hay detrás. La opacidad se
-   ajusta con --glass-alpha (p. ej. más baja sobre la aurora del hero, para
-   que se intuya la luz). Sin backdrop-filter: fondo casi sólido. */
+   ajusta con --glass-alpha (p. ej. más baja sobre el resplandor del hero,
+   para que se intuya la luz). Sin backdrop-filter: fondo casi sólido. */
 .glass {
   background: rgb(8 10 14 / var(--glass-alpha, 0.72));
   -webkit-backdrop-filter: blur(16px) saturate(140%);

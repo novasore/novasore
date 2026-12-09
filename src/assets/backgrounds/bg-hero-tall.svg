@@ -1,0 +1,18 @@
+<svg width="1920" height="745" viewBox="0 -40 1920 745" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- bg-hero.svg con 40 unidades más arriba (la elipse continúa): el resplandor del hero del inicio puede bajar hasta 15 px sin dejar un borde negro (Hero.astro) -->
+<g filter="url(#filter0_f_1_3)">
+<ellipse cx="960" cy="-279.5" rx="960" ry="784.5" fill="url(#paint0_radial_1_3)"/>
+</g>
+<defs>
+<filter id="filter0_f_1_3" x="-200" y="-1264" width="2320" height="1969" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="100" result="effect1_foregroundBlur_1_3"/>
+</filter>
+<radialGradient id="paint0_radial_1_3" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(960 -279.5) rotate(90) scale(784.5 960)">
+<stop stop-color="#133DB4"/>
+<stop offset="0.350809" stop-color="#1B56FD"/>
+<stop offset="1" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>
