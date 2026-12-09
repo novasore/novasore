@@ -28,6 +28,32 @@
   background-color: rgb(9 11 14);
 }
 
+/* Malla fina, como la de las tarjetas de Proyectos (.pcard::after).
+     <article class="card-dark card-mesh">…
+   Va en ::before (en las tarjetas apiladas ::after es el velo de stack.css)
+   y por detrás del contenido (z-index -1 dentro de isolation). Sobre fondo
+   casi negro el modo overlay no se ve: líneas blancas con mezcla normal y
+   opacidad baja. Líneas con borde suave (1px) para evitar moiré en
+   pantallas con escala no entera. */
+.card-mesh {
+  position: relative;
+  isolation: isolate;
+}
+
+.card-mesh::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image:
+    linear-gradient(to right, #fff 0, transparent 1px),
+    linear-gradient(to bottom, #fff 0, transparent 1px);
+  background-size: var(--mesh, 4px) var(--mesh, 4px);
+  opacity: var(--mesh-card, 0.035);
+  pointer-events: none;
+}
+
 .card-dark__glow {
   transition: filter 250ms ease;
 }
