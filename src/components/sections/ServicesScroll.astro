@@ -42,6 +42,8 @@ const ctaHref = whatsappUrl(
   <div class="svc__sheet">
     <!-- Pestaña negra que sube hacia tecnologías -->
     <NotchDivider direction="up" color="var(--svc-bg)" />
+    <!-- Resplandor detrás del título: acompaña a la columna fija -->
+    <div class="svc__glow" aria-hidden="true"><div class="side-glow side-glow--left svc__glow-orb"></div></div>
     <div class="container svc__inner">
       <header class="svc__intro">
         <!-- Misma etiqueta que las demás secciones (variante de fondo oscuro) -->
@@ -146,6 +148,28 @@ const ctaHref = whatsappUrl(
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(32px, 6vw, 88px);
     align-items: start;
+  }
+
+  /* ---------- Resplandor (borde izquierdo, detrás del título) ----------
+     Tamaño, degradado y respiración: .side-glow (side-glow.css). Capa del
+     alto de la hoja con el resplandor sticky: sigue a la columna fija
+     mientras pasan las tarjetas, centrado a --svc-glow-y del inicio del
+     texto. overflow: clip no rompe el sticky. */
+  .svc__glow {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .svc__glow-orb {
+    position: sticky;
+    top: calc(var(--stack-top) - var(--glow-r) + var(--svc-glow-y, 340px));
+    margin-top: calc(clamp(64px, 9vw, 128px) - var(--glow-r) + var(--svc-glow-y, 340px));
+  }
+
+  .svc__inner {
+    position: relative;
   }
 
   /* ---------- Columna izquierda (sticky) ---------- */
@@ -290,6 +314,10 @@ const ctaHref = whatsappUrl(
       position: static;
     }
 
+    .svc__glow-orb {
+      position: static;
+    }
+
     /* En móvil el título fluye sin cortes forzados */
     .svc__br {
       display: none;
@@ -321,5 +349,6 @@ const ctaHref = whatsappUrl(
 </style>
 
 <script>
+  import "../../scripts/side-glow";
   import "../../scripts/stack-cards";
 </script>

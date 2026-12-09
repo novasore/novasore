@@ -104,3 +104,15 @@
     transform: translateX(4px) rotate(5deg);
   }
 }
+
+/* Resplandor que respira: empieza tenue, se enciende y se vuelve a
+   apagar despacio (.side-glow, side-glow.css). Usar con `alternate`;
+   opacidades en --glow-min / --glow-max. */
+@keyframes glow-breathe {
+  from {
+    opacity: var(--glow-min, 0.3);
+  }
+  to {
+    opacity: var(--glow-max, 0.7);
+  }
+}

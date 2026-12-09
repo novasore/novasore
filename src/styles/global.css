@@ -3,6 +3,7 @@
 @import "./animations.css";
 @import "./stack.css";
 @import "./card-dark.css";
+@import "./side-glow.css";
 
 * {
   margin: 0;

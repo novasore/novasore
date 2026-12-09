@@ -15,6 +15,7 @@ const steps = processSteps.map((step, index) => ({
 ---
 
 <section class="process" id="proceso" aria-labelledby="process-title">
+  <div class="side-glow side-glow--right process__glow" aria-hidden="true"></div>
   <div class="container container--medium process__inner">
     <header class="process__head">
       <p class="section-tag process__tag reveal" style="--reveal-delay:.04s">
@@ -83,31 +84,23 @@ const steps = processSteps.map((step, index) => ({
     isolation: isolate;
   }
 
-  /* Resplandor azul de fondo */
+  /* Resplandor del borde derecho: .side-glow (side-glow.css), el mismo
+     que el de Servicios; centrado al 62 % del alto de la sección. */
+  .process__glow {
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    top: calc(62% - var(--glow-r));
+  }
+
+  /* Muy tenue, arriba a la izquierda (fijo) */
   .process::before {
     content: "";
     position: absolute;
     pointer-events: none;
     z-index: -1;
-    inset: -10%;
-    background:
-      radial-gradient(900px 600px at 85% 70%, rgba(9, 115, 225, 0.18), transparent 60%),
-      radial-gradient(800px 520px at 10% 20%, rgba(9, 115, 225, 0.08), transparent 70%);
-    filter: saturate(115%);
-    opacity: 0.55;
-    /* El resplandor se apaga antes de la unión recta con proyectos. Esta
-       capa sobresale 10% (inset), así que el borde de la sección está en
-       el 91,667% de su alto. */
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      #000 calc(91.667% - 280px),
-      transparent calc(91.667% - 40px)
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      #000 calc(91.667% - 280px),
-      transparent calc(91.667% - 40px)
-    );
+    inset: 0;
+    background: radial-gradient(800px 520px at 10% 15%, rgb(9 115 225 / 0.05), transparent 70%);
   }
 
   /* ---------- Encabezado (centrado) ---------- */
@@ -290,5 +283,6 @@ const steps = processSteps.map((step, index) => ({
 </style>
 
 <script>
+  import "../../scripts/side-glow";
   import "../../scripts/stack-cards";
 </script>
