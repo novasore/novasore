@@ -1,10 +1,8 @@
 import type { ImageMetadata } from 'astro';
-import imgGeniusVideo from '../assets/works/paginas-web-ambato.webp';
-import imgPitagoras from '../assets/works/pitagoras-preuniversitario.webp';
-import imgIphone from '../assets/works/automatizacion-ambato.webp';
-import imgMigo from '../assets/works/Migo Comercial.webp';
-import imgEmnens from '../assets/works/diseño-grafico-ambato.webp';
-import imgSore from '../assets/works/sore-sistema-facturacion.webp';
+import imgSore from '../assets/works/sistema-facturacion-electronica-ecuador-sore.webp';
+import imgMigo from '../assets/works/pagina-web-landing-page-migo-comercial.webp';
+import imgSelltrade from '../assets/works/sistemas-empresariales-a-medida-ecuador.webp';
+import imgPanel from '../assets/works/automatizacion-ia-empresas-ambato.webp';
 
 export interface Project {
   title: string;
@@ -28,92 +26,55 @@ export interface Project {
 }
 
 /**
- * Proyectos reales. Los datos se muestran en Projects.astro (inicio). "NovaCommerce Studio" se retiró: su imagen era una copia
- * de la de Genius Video y no hay captura propia.
+ * Proyectos reales, en el orden en que se muestran en Projects.astro
+ * (inicio). Genius Video, Pitágoras, Proveedores de iPhone y EMNENS se
+ * retiraron junto con sus capturas (dic. 2026).
  *
  * Imágenes: exportar a 2880×1620 px (16:9), WebP calidad ~80.
  */
 export const projects: readonly Project[] = [
   {
     title: 'Sore',
-    featured: true, // TODO: elegir los 3 proyectos destacados
+    featured: true,
     category: 'Sistema de facturación',
     description:
-      'Plataforma para emitir comprobantes electrónicos y llevar clientes, productos y ventas desde un solo panel, pensada para la gestión diaria de pequeños negocios.',
+      'Plataforma para emitir comprobantes electrónicos y llevar clientes, productos y ventas desde un solo panel, pensada para la gestión diaria de pequeños negocios en Ecuador.',
     chips: ['Aplicación web', 'Facturación electrónica', 'Panel de ventas'],
     image: imgSore,
-    imageAlt: 'Página de inicio de Sore, sistema de facturación, con su logotipo en 3D y el panel de facturación',
+    imageAlt: 'Página de inicio de Sore, sistema de facturación electrónica en Ecuador, con su logotipo en 3D',
     url: '', // TODO: URL real del proyecto (sin URL, la tarjeta no enlaza)
-    reto: '', // TODO
-    solucion: '', // TODO
-    resultado: '', // TODO
-  },
-  {
-    title: 'Genius Video',
-    category: 'Landing page',
-    description:
-      'Landing page para un curso de creación de video móvil, optimizada para captar leads y acelerar la conversión con mensajes claros y pruebas sociales.',
-    chips: ['Landing page', 'Captación de leads', 'Diseño a medida'],
-    image: imgGeniusVideo,
-    imageAlt: 'Landing page de Genius Video con el instructor del curso de video móvil',
-    url: '', // TODO: URL real del proyecto (sin URL, la tarjeta no enlaza)
-    reto: '', // TODO
-    solucion: '', // TODO
-    resultado: '', // TODO
-  },
-  {
-    title: 'Pitágoras Preuniversitario',
-    featured: true, // TODO: elegir los 3 proyectos destacados
-    category: 'Sitio web',
-    description:
-      'Portal institucional que refuerza la autoridad académica del centro y guía a los estudiantes hacia los formularios de inscripción en pocos clics.',
-    chips: ['Sitio institucional', 'Formularios de inscripción', 'SEO'],
-    image: imgPitagoras,
-    imageAlt: 'Página de inicio de Pitágoras Preuniversitario con estudiantes en clase',
-    url: '', // TODO: URL real del proyecto (sin URL, la tarjeta no enlaza)
-    reto: '', // TODO
-    solucion: '', // TODO
-    resultado: '', // TODO
-  },
-  {
-    // TODO: Aclarar nombre/descripción: el título no coincide con 'programa para emprendedores'.
-    title: 'Proveedores de iPhone',
-    category: 'Landing page',
-    description:
-      'Página de captura enfocada en emprendedores, con storytelling y secciones comparativas para explicar el valor del programa y cerrar ventas.',
-    chips: ['Landing page', 'Storytelling', 'Embudo de ventas'],
-    image: imgIphone,
-    imageAlt: 'Landing page de Proveedores de iPhone con el mentor del programa',
-    url: '', // TODO: URL real del proyecto (sin URL, la tarjeta no enlaza)
-    reto: '', // TODO
-    solucion: '', // TODO
-    resultado: '', // TODO
   },
   {
     title: 'Migo Comercial',
-    featured: true, // TODO: elegir los 3 proyectos destacados
+    featured: true,
     category: 'Landing page',
     description:
       'Landing page de un sistema de facturación e inventario en la nube para ferreterías, farmacias y panaderías, pensada para que los negocios soliciten una demo.',
     chips: ['Landing page', 'Solicitud de demos', 'Diseño a medida'],
     image: imgMigo,
-    imageAlt: 'Página de inicio de Migo, sistema de facturación e inventario en la nube, con el botón para solicitar una demo',
-    url: '', // TODO: URL real del proyecto (sin URL, la tarjeta no enlaza)
-    reto: '', // TODO
-    solucion: '', // TODO
-    resultado: '', // TODO
+    imageAlt: 'Landing page de Migo Comercial, sistema de facturación e inventario en la nube, con el botón para solicitar una demo',
+    url: '', // TODO
   },
   {
-    title: 'EMNENS Centro Académico',
-    category: 'Sitio web',
+    title: 'Selltrade',
+    featured: true,
+    category: 'Landing page',
     description:
-      'Sitio informativo que comunica la propuesta educativa del centro, incluye formularios segmentados por programas y agenda de admisiones.',
-    chips: ['Sitio institucional', 'Formularios por programa', 'Admisiones'],
-    image: imgEmnens,
-    imageAlt: 'Página de inicio de EMNENS Centro Académico con una estudiante',
-    url: '', // TODO: URL real del proyecto (sin URL, la tarjeta no enlaza)
-    reto: '', // TODO
-    solucion: '', // TODO
-    resultado: '', // TODO
+      'Landing page para un servicio de bots de trading: explica las alertas de entrada y salida y el seguimiento del mercado, y lleva a los interesados a empezar a operar.',
+    chips: ['Landing page', 'Diseño a medida', 'Captación de clientes'],
+    image: imgSelltrade,
+    imageAlt: 'Landing page de Selltrade, bot de trading, con su panel de operaciones en una tablet y un celular',
+    url: '', // TODO
+  },
+  {
+    title: 'Sistema administrativo a medida',
+    featured: true,
+    category: 'Sistema empresarial',
+    description:
+      'Sistema para administrar clientes, ventas, proformas, cobros y renovaciones de servicios, con reportes de ingresos y avisos de vencimientos para no perder dominios.',
+    chips: ['Sistema a medida', 'Facturación y cobros', 'Reportes'],
+    image: imgPanel,
+    imageAlt: 'Panel de un sistema administrativo a medida hecho por Novasore, con ingresos del mes, cobros de la semana y facturas autorizadas',
+    url: '', // TODO
   },
 ];

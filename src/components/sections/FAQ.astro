@@ -10,11 +10,11 @@ import { faqs } from "../../data/faqs";
 
 <section class="faq" id="faq" aria-labelledby="faq-title">
   <div class="container container--center faq__inner">
-    <span class="section-tag reveal" style="--reveal-delay:.04s">
+    <span class="section-tag reveal reveal--text" style="--reveal-delay:.04s">
       ¿Tienes dudas?
     </span>
 
-    <h2 class="faq__title reveal" id="faq-title" style="--reveal-delay:.12s">
+    <h2 class="faq__title reveal reveal--text" id="faq-title" style="--reveal-delay:.12s">
       Preguntas <span class="text-gradient">frecuentes</span>
     </h2>
 
@@ -251,6 +251,7 @@ import { faqs } from "../../data/faqs";
     @media (max-width: 767px) {
       .faq {
         --faq-glow-w: 90%;
+        padding-bottom: 72px;
       }
 
       .faq__question {

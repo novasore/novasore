@@ -24,19 +24,19 @@ const variantWidths = (max: number) =>
   <div class="projects__halo" aria-hidden="true"></div>
   <div class="container container--wide projects__inner">
     <span
-      class="section-tag projects__tag projects__tag--dark reveal"
+      class="section-tag projects__tag projects__tag--dark reveal reveal--text"
       style="--reveal-delay:.06s"
     >
       Proyectos
     </span>
     <h2
-      class="projects__title reveal"
+      class="projects__title reveal reveal--text"
       style="--reveal-delay:.14s"
     >
       Proyectos <span class="highlight text-gradient text-gradient--light">recientes</span>
     </h2>
     <p
-      class="projects__subtitle reveal"
+      class="projects__subtitle reveal reveal--text"
       style="--reveal-delay:.22s"
     >
       Algunos de los sitios y plataformas que hemos construido para nuestros
@@ -715,14 +715,6 @@ const variantWidths = (max: number) =>
 
       .projects__inner {
         text-align: center;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .projects {
-        padding-top: calc(
-          max(56px, var(--section-padding-y) * 2.5) + var(--notch-depth)
-        );
       }
     }
 

@@ -1,0 +1,733 @@
+---
+/**
+ * Panel de ejemplo para el hero nuevo (NovaHero). Todo en HTML/CSS: los
+ * textos se pueden cambiar y no hay datos reales (cifras ficticias).
+ * Se dibuja sobre un lienzo de 1233 × 603 "unidades" (el tamaño del
+ * diseño en Figma) y escala con el ancho del contenedor:
+ * --u = 100cqw / 1233. Los textos de adentro también escalan (es una
+ * ilustración, no texto de lectura: va con aria-hidden y una descripción).
+ *
+ * Movimiento (con JS: clase .js-reveal de <html>; sin movimiento
+ * reducido). La ventana de fondo queda quieta; las tres tarjetas:
+ * - entran después de los botones del hero, una tras otra;
+ * - las cifras cuentan desde 0 (data-count, script de abajo);
+ * - la línea de ventas se dibuja, la dona se llena y avanza la barra de
+ *   la meta de clientes;
+ * - con el mouse encima, la tarjeta sube un poco, su borde se ilumina
+ *   suavemente y sus animaciones se repiten (script de abajo).
+ * Sin JS o con movimiento reducido se ve todo en su estado final.
+ */
+---
+
+<figure class="dash" data-dash>
+  <figcaption class="sr-only">
+    Ejemplo ilustrativo de un panel administrativo hecho por Novasore, con datos ficticios.
+  </figcaption>
+  <div class="dash__stage" aria-hidden="true">
+    <!-- Ventana principal -->
+    <div class="win">
+      <div class="win__bar">
+        <i></i><i></i><i></i>
+      </div>
+      <aside class="win__side">
+        <p class="win__brand">Novasore</p>
+        <span class="sk sk--active"><b></b></span>
+        {["Inicio", "Ventas", "Inventario", "Facturas", "Clientes", "Reportes"].map((item) => (
+          <span class="win__nav"><em></em>{item}</span>
+        ))}
+      </aside>
+      <div class="win__main">
+        <span class="sk sk--crumb"></span>
+        <p class="win__h">Resumen</p>
+        <span class="sk sk--btn"></span>
+        <div class="win__cards">
+          <span class="win__card"><small>Pedidos hoy</small><b>48</b></span>
+          <span class="win__card"><small>Por cobrar</small><b>$2.150</b></span>
+          <span class="win__card"><small>Stock bajo</small><b>6</b></span>
+        </div>
+        <p class="win__h win__h--sm">Movimientos</p>
+        <div class="win__table">
+          {Array.from({ length: 5 }).map(() => (
+            <span class="row"><i></i><i></i><i></i><i></i></span>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta izquierda: ventas -->
+    <div class="card card--sales">
+      <p class="card__t">Ventas del mes</p>
+      <span class="sk sk--line"></span>
+      <p class="card__big">$<span data-count="12480" data-decimals="2">12.480,00</span></p>
+      <p class="card__up">+12,4% <span class="sk sk--line sk--short"></span></p>
+      <svg class="card__chart" viewBox="0 0 120 80" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="dash-area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1b56fd" stop-opacity=".55"></stop>
+            <stop offset="1" stop-color="#1b56fd" stop-opacity=".08"></stop>
+          </linearGradient>
+        </defs>
+        <path class="chart-area" d="M0 80 C 20 74, 26 50, 48 46 S 80 40, 92 22 S 112 8, 120 0 V80 Z" fill="url(#dash-area)"></path>
+        <path class="chart-line" pathLength="1" d="M0 80 C 20 74, 26 50, 48 46 S 80 40, 92 22 S 112 8, 120 0" fill="none" stroke="#24bcfd" stroke-width="1.2" vector-effect="non-scaling-stroke"></path>
+      </svg>
+    </div>
+
+    <!-- Tarjeta central: panel administrativo -->
+    <div class="card card--admin">
+      <p class="card__t">Panel administrativo</p>
+      <span class="sk sk--line sk--wide"></span>
+      <div class="tiles">
+        <span class="tile"><i style="--c:#24bcfd"></i><b data-count="157">157</b><small>Pedidos</small></span>
+        <span class="tile"><i style="--c:#1b56fd"></i><b data-count="123">123</b><small>Entregados</small></span>
+        <span class="tile"><i style="--c:#a5b9fc"></i><b data-count="8">8</b><small>Pendientes</small></span>
+        <span class="tile"><i style="--c:#e8e8e8"></i><b data-count="26">26</b><small>Devueltos</small></span>
+      </div>
+      <span class="donut"></span>
+      <span class="donut__num" data-count="314">314</span>
+    </div>
+
+    <!-- Tarjeta derecha: clientes -->
+    <div class="card card--leads">
+      <p class="card__t">Nuevos clientes</p>
+      <span class="sk sk--line"></span>
+      <p class="card__huge" data-count="472">472</p>
+      <p class="card__sub">Este mes</p>
+      <p class="card__up card__up--right">+15,6% ↗</p>
+      <span class="goal"><span class="goal__fill"></span></span>
+      <p class="goal__label">72% de la meta</p>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .dash {
+    container-type: inline-size;
+    position: relative;
+    width: 100%;
+    max-width: 1233px;
+    margin-inline: auto;
+  }
+
+  /* Se desvanece hacia abajo, como en el diseño. Va encima (capa encima). */
+  .dash::after {
+    content: "";
+    position: absolute;
+    inset: 55% 0 -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--color-bg) 92%);
+  }
+
+  .dash__stage {
+    --u: calc(100cqw / 1233);
+    position: relative;
+    height: calc(603 * var(--u));
+    font-family: inherit;
+    color: #e8edf8;
+  }
+
+  /* Bloques "esqueleto" (texto de relleno) */
+  .sk {
+    position: absolute;
+    display: block;
+    border-radius: calc(6 * var(--u));
+    background: #242426;
+  }
+
+  /* ---------- Ventana ---------- */
+  .win {
+    position: absolute;
+    left: calc(57 * var(--u));
+    top: calc(9 * var(--u));
+    width: calc(1138 * var(--u));
+    height: calc(568 * var(--u));
+    border-radius: calc(20 * var(--u));
+    background: linear-gradient(#111114, #0b0b0d);
+    border: 1px solid rgb(255 255 255 / 0.08);
+    overflow: hidden;
+  }
+
+  .win__bar {
+    height: calc(53 * var(--u));
+    display: flex;
+    align-items: center;
+    gap: calc(9 * var(--u));
+    padding-left: calc(23 * var(--u));
+    border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  }
+
+  .win__bar i {
+    width: calc(13 * var(--u));
+    height: calc(13 * var(--u));
+    border-radius: 50%;
+    background: #131c36;
+  }
+
+  .win__side {
+    position: absolute;
+    left: calc(11 * var(--u));
+    top: calc(80 * var(--u));
+    width: calc(160 * var(--u));
+  }
+
+  .win__brand {
+    font-size: calc(15 * var(--u));
+    color: #9aa3b5;
+    margin-left: calc(15 * var(--u)) !important;
+  }
+
+  .sk--active {
+    position: relative;
+    margin-top: calc(14 * var(--u));
+    width: calc(156 * var(--u));
+    height: calc(40 * var(--u));
+    border-radius: calc(8 * var(--u));
+    background: #1d1d20;
+  }
+
+  .sk--active b {
+    position: absolute;
+    left: calc(12 * var(--u));
+    top: calc(10 * var(--u));
+    width: calc(20 * var(--u));
+    height: calc(20 * var(--u));
+    border-radius: 50%;
+    background: #29292b;
+  }
+
+  .win__nav {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    margin: calc(22 * var(--u)) 0 0 calc(12 * var(--u));
+    font-size: calc(12 * var(--u));
+    color: #5b6170;
+  }
+
+  .win__nav em {
+    width: calc(18 * var(--u));
+    height: calc(18 * var(--u));
+    border-radius: 50%;
+    background: #202023;
+  }
+
+  .win__main {
+    position: absolute;
+    left: calc(196 * var(--u));
+    top: calc(53 * var(--u));
+    right: calc(77 * var(--u));
+    bottom: 0;
+  }
+
+  .sk--crumb {
+    left: 0;
+    top: calc(68 * var(--u));
+    width: calc(84 * var(--u));
+    height: calc(6 * var(--u));
+  }
+
+  .win__h {
+    position: absolute;
+    top: calc(86 * var(--u));
+    font-size: calc(22 * var(--u));
+    color: #3b3f48;
+    font-weight: 500;
+  }
+
+  .win__h--sm {
+    top: calc(270 * var(--u));
+    font-size: calc(16 * var(--u));
+  }
+
+  .sk--btn {
+    right: 0;
+    top: calc(84 * var(--u));
+    width: calc(111 * var(--u));
+    height: calc(30 * var(--u));
+    background: #1b1b1e;
+  }
+
+  .win__cards {
+    position: absolute;
+    top: calc(141 * var(--u));
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(16 * var(--u));
+  }
+
+  .win__card {
+    height: calc(98 * var(--u));
+    padding: calc(18 * var(--u));
+    border-radius: calc(10 * var(--u));
+    background: #18181b;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .win__card small {
+    font-size: calc(12 * var(--u));
+    color: #4e5361;
+  }
+
+  .win__card b {
+    font-size: calc(22 * var(--u));
+    font-weight: 500;
+    color: #3d4250;
+  }
+
+  .win__table {
+    position: absolute;
+    top: calc(310 * var(--u));
+    left: 0;
+    right: 0;
+    border-radius: calc(10 * var(--u));
+    background: #121214;
+    padding: calc(14 * var(--u)) calc(14 * var(--u));
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 3fr 1fr 1fr;
+    gap: calc(30 * var(--u));
+    padding: calc(13 * var(--u)) 0;
+  }
+
+  .row i {
+    height: calc(8 * var(--u));
+    border-radius: calc(4 * var(--u));
+    background: #1f1f22;
+  }
+
+  /* ---------- Tarjetas flotantes ---------- */
+  .card {
+    position: absolute;
+    border-radius: calc(14 * var(--u));
+    background: rgb(28 28 31 / 0.96);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgb(0 0 0 / 0.6);
+    overflow: hidden;
+    transition:
+      translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      border-color 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+
+  /* Hover: la tarjeta sube un poco y su borde se enciende en azul */
+  @media (hover: hover) {
+    .card:hover {
+      translate: 0 calc(-5 * var(--u));
+      border-color: rgb(61 123 255 / 0.4);
+      box-shadow:
+        0 calc(28 * var(--u)) calc(64 * var(--u)) rgb(0 0 0 / 0.62),
+        0 0 calc(18 * var(--u)) rgb(27 86 253 / 0.14);
+    }
+
+    .chart-line {
+      transition: stroke 0.35s ease;
+    }
+
+    .card--sales:hover .chart-line {
+      stroke: #6fd0ff;
+    }
+
+    .card--admin:hover .donut {
+      scale: 1.05;
+    }
+
+    .tile {
+      transition: background-color 0.25s ease;
+    }
+
+    .tile:hover {
+      background: #35353c;
+    }
+  }
+
+  .card__t {
+    position: absolute;
+    font-size: calc(14 * var(--u));
+    color: #f1f5f9;
+  }
+
+  .sk--line {
+    height: calc(8 * var(--u));
+    width: calc(104 * var(--u));
+    background: #333338;
+  }
+
+  .card__up {
+    position: absolute;
+    font-size: calc(12 * var(--u));
+    color: #24bcfd;
+  }
+
+  /* Ventas */
+  .card--sales {
+    left: calc(8 * var(--u));
+    top: calc(213 * var(--u));
+    width: calc(294 * var(--u));
+    height: calc(167 * var(--u));
+  }
+
+  .card--sales .card__t {
+    left: calc(22 * var(--u));
+    top: calc(30 * var(--u));
+  }
+
+  .card--sales > .sk--line {
+    left: calc(20 * var(--u));
+    top: calc(55 * var(--u));
+  }
+
+  .card__big {
+    position: absolute;
+    left: calc(16 * var(--u));
+    top: calc(96 * var(--u));
+    font-size: calc(22 * var(--u));
+    color: #c7dffe;
+  }
+
+  .card--sales .card__up {
+    left: calc(18 * var(--u));
+    top: calc(132 * var(--u));
+  }
+
+  .sk--short {
+    position: absolute;
+    left: calc(56 * var(--u));
+    top: calc(4 * var(--u));
+    width: calc(92 * var(--u));
+  }
+
+  .card__chart {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: calc(112 * var(--u));
+    height: calc(96 * var(--u));
+  }
+
+  /* Panel administrativo */
+  .card--admin {
+    left: calc(478 * var(--u));
+    top: calc(115 * var(--u));
+    width: calc(342 * var(--u));
+    height: calc(217 * var(--u));
+  }
+
+  .card--admin .card__t {
+    left: calc(20 * var(--u));
+    top: calc(22 * var(--u));
+  }
+
+  .sk--wide {
+    left: calc(17 * var(--u));
+    top: calc(44 * var(--u));
+    width: calc(180 * var(--u));
+  }
+
+  .tiles {
+    position: absolute;
+    left: calc(16 * var(--u));
+    top: calc(77 * var(--u));
+    display: grid;
+    grid-template-columns: repeat(2, calc(64 * var(--u)));
+    gap: calc(12 * var(--u));
+  }
+
+  .tile {
+    position: relative;
+    height: calc(54 * var(--u));
+    border-radius: calc(10 * var(--u));
+    background: #2b2b2f;
+    padding: calc(6 * var(--u)) calc(10 * var(--u));
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .tile i {
+    position: absolute;
+    left: calc(14 * var(--u));
+    top: calc(7 * var(--u));
+    width: calc(4 * var(--u));
+    height: calc(4 * var(--u));
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  .tile b {
+    font-size: calc(20 * var(--u));
+    font-weight: 400;
+    color: #c7dffe;
+    line-height: 1;
+  }
+
+  .tile small {
+    font-size: calc(7 * var(--u));
+    color: #e8e8e8;
+    margin-top: calc(3 * var(--u));
+  }
+
+  .donut {
+    position: absolute;
+    left: calc(196 * var(--u));
+    top: calc(76 * var(--u));
+    width: calc(122 * var(--u));
+    height: calc(122 * var(--u));
+    border-radius: 50%;
+    /* --p (0 → 1) llena la dona en la entrada */
+    background: conic-gradient(
+      #24bcfd 0 calc(38% * var(--p)),
+      #1b56fd 0 calc(82% * var(--p)),
+      #a5b9fc 0 calc(88% * var(--p)),
+      #c7dffe 0 calc(100% * var(--p)),
+      #242428 0
+    );
+    transition: scale 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 20 * var(--u)), #000 calc(100% - 20 * var(--u) + 0.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 20 * var(--u)), #000 calc(100% - 20 * var(--u) + 0.5px));
+  }
+
+  .donut__num {
+    position: absolute;
+    left: calc(196 * var(--u));
+    top: calc(76 * var(--u));
+    width: calc(122 * var(--u));
+    height: calc(122 * var(--u));
+    display: grid;
+    place-items: center;
+    font-size: calc(16 * var(--u));
+    color: #f1f5f9;
+  }
+
+  /* Meta de clientes: barra de progreso */
+  .goal {
+    position: absolute;
+    right: calc(18 * var(--u));
+    top: calc(146 * var(--u));
+    width: calc(82 * var(--u));
+    height: calc(6 * var(--u));
+    border-radius: calc(3 * var(--u));
+    background: #333338;
+    overflow: hidden;
+  }
+
+  .goal__fill {
+    display: block;
+    width: 72%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #1b56fd, #24bcfd);
+  }
+
+  .goal__label {
+    position: absolute;
+    right: calc(18 * var(--u));
+    top: calc(157 * var(--u));
+    font-size: calc(8 * var(--u));
+    color: #8a93a6;
+  }
+
+  /* Clientes */
+  .card--leads {
+    left: calc(961 * var(--u));
+    top: calc(207 * var(--u));
+    width: calc(265 * var(--u));
+    height: calc(179 * var(--u));
+  }
+
+  .card--leads .card__t {
+    left: calc(23 * var(--u));
+    top: calc(34 * var(--u));
+  }
+
+  .card--leads > .sk--line:first-of-type {
+    left: calc(21 * var(--u));
+    top: calc(58 * var(--u));
+    width: calc(115 * var(--u));
+  }
+
+  .card__huge {
+    position: absolute;
+    left: calc(22 * var(--u));
+    top: calc(98 * var(--u));
+    font-size: calc(36 * var(--u));
+    line-height: 1;
+    color: #c7dffe;
+  }
+
+  .card__sub {
+    position: absolute;
+    left: calc(25 * var(--u));
+    top: calc(143 * var(--u));
+    font-size: calc(13 * var(--u));
+    color: #e8e8e8;
+  }
+
+  .card__up--right {
+    left: auto;
+    right: calc(35 * var(--u));
+    top: calc(120 * var(--u));
+  }
+
+
+  /* En móvil las tarjetas laterales saldrían diminutas: se ocultan */
+  @container (max-width: 560px) {
+    .card--sales,
+    .card--leads {
+      display: none;
+    }
+  }
+
+  /* ---------- Entrada de las tarjetas ---------- */
+  @property --p {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js-reveal) .card {
+      animation: card-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--d) backwards;
+    }
+
+    :global(.js-reveal) .card--admin {
+      --d: 1.1s;
+    }
+
+    :global(.js-reveal) .card--sales {
+      --d: 1.3s;
+    }
+
+    :global(.js-reveal) .card--leads {
+      --d: 1.45s;
+    }
+
+    :global(.js-reveal) .chart-line {
+      stroke-dasharray: 1;
+      animation: draw 1.4s cubic-bezier(0.4, 0, 0.2, 1) 1.6s backwards;
+    }
+
+    :global(.js-reveal) .chart-area {
+      animation: fade 1s ease 2.3s backwards;
+    }
+
+    :global(.js-reveal) .donut {
+      animation: fill-donut 1.6s cubic-bezier(0.4, 0, 0.2, 1) 1.4s backwards;
+    }
+
+    :global(.js-reveal) .goal__fill {
+      animation: grow 1.4s cubic-bezier(0.4, 0, 0.2, 1) 1.8s backwards;
+    }
+  }
+
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      translate: 0 calc(24 * var(--u));
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fill-donut {
+    from {
+      --p: 0;
+    }
+  }
+
+  @keyframes grow {
+    from {
+      width: 0;
+    }
+  }
+</style>
+
+<script>
+  /*
+   * Cifras que cuentan desde 0 ([data-count]) al cargar, al ritmo de la
+   * entrada de las tarjetas, y repetición de las animaciones de una
+   * tarjeta al pasar el mouse (cifras, línea, dona y barra). Sin JS o con
+   * movimiento reducido queda todo en su estado final.
+   */
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const fmt = (n: number, decimals: number) =>
+      n.toLocaleString("de-DE", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+
+    /** Cuenta de 0 al valor final en los [data-count] de `root`. */
+    const countUp = (root: ParentNode, delay: number, duration: number) => {
+      const items = [...root.querySelectorAll<HTMLElement>("[data-count]")].map((el) => ({
+        el,
+        end: Number(el.dataset.count),
+        decimals: Number(el.dataset.decimals ?? 0),
+      }));
+      const render = (k: number) => {
+        const eased = 1 - (1 - k) ** 3;
+        for (const { el, end, decimals } of items) {
+          const v = end * eased;
+          el.textContent = fmt(decimals ? v : Math.round(v), decimals);
+        }
+      };
+      const start = performance.now() + delay;
+      render(0);
+      const tick = (now: number) => {
+        const k = Math.min(1, Math.max(0, (now - start) / duration));
+        render(k);
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    const dash = document.querySelector<HTMLElement>("[data-dash]");
+    if (dash) {
+      countUp(dash, 1300, 1600);
+
+      // Repetir al pasar el mouse (solo mouse; como mucho una vez cada 1,2 s)
+      if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+        const ease = "cubic-bezier(0.4, 0, 0.2, 1)";
+        const last = new WeakMap<Element, number>();
+        dash.querySelectorAll<HTMLElement>(".card").forEach((card) => {
+          card.addEventListener("pointerenter", () => {
+            const now = performance.now();
+            if (now - (last.get(card) ?? 0) < 1200) return;
+            last.set(card, now);
+            countUp(card, 0, 1100);
+            card.querySelector(".chart-line")?.animate(
+              [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
+              { duration: 1100, easing: ease },
+            );
+            card.querySelector(".chart-area")?.animate(
+              [{ opacity: 0 }, { opacity: 1 }],
+              { duration: 900, delay: 300, easing: "ease", fill: "backwards" },
+            );
+            card.querySelector(".donut")?.animate(
+              [{ "--p": 0 }, { "--p": 1 }] as Keyframe[],
+              { duration: 1200, easing: ease },
+            );
+            card.querySelector(".goal__fill")?.animate(
+              [{ width: "0%" }, { width: "72%" }],
+              { duration: 1100, easing: ease },
+            );
+          });
+        });
+      }
+    }
+  }
+</script>

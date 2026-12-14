@@ -18,14 +18,14 @@ const steps = processSteps.map((step, index) => ({
   <div class="side-glow side-glow--right process__glow" aria-hidden="true"></div>
   <div class="container container--medium process__inner">
     <header class="process__head">
-      <p class="section-tag process__tag reveal" style="--reveal-delay:.04s">
+      <p class="section-tag process__tag reveal reveal--text" style="--reveal-delay:.04s">
         Nuestro proceso
       </p>
-      <h2 class="process__title reveal" id="process-title" style="--reveal-delay:.12s">
+      <h2 class="process__title reveal reveal--text" id="process-title" style="--reveal-delay:.12s">
         De la idea al lanzamiento,
         <span class="process__title-accent text-gradient">te acompañamos en cada paso</span>
       </h2>
-      <p class="process__lead reveal" style="--reveal-delay:.2s">
+      <p class="process__lead reveal reveal--text" style="--reveal-delay:.2s">
         Un proceso claro y transparente: siempre sabes qué estamos haciendo,
         cuándo lo entregamos y qué sigue.
       </p>
@@ -148,7 +148,8 @@ const steps = processSteps.map((step, index) => ({
     display: grid;
     grid-template-columns: 140px 80px minmax(0, 1fr) 140px;
     column-gap: 24px;
-    align-items: start;
+    /* Etiqueta, número, título y nota sobre la misma línea base */
+    align-items: baseline;
     /* El alto extra (filas iguales) queda abajo, no entre filas */
     align-content: start;
     padding: clamp(32px, 3.4vw, 48px) clamp(28px, 3.4vw, 48px);
@@ -189,9 +190,9 @@ const steps = processSteps.map((step, index) => ({
     color: #fff;
   }
 
-  /* Sangría respecto al título, como en la referencia */
+  /* Alineada con el título (sin sangría) */
   .pstep__desc {
-    margin: 12px 0 0 24px;
+    margin: 12px 0 0;
     max-width: 520px;
     font-size: var(--text-body);
     line-height: 1.6;
@@ -269,10 +270,6 @@ const steps = processSteps.map((step, index) => ({
 
     .pstep__body {
       margin-top: 20px;
-    }
-
-    .pstep__desc {
-      margin-left: 0;
     }
 
     .pstep__note {

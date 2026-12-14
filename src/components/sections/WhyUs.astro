@@ -1,9 +1,25 @@
 ---
-import Icon from "../ui/Icon.astro";
 import Button from "../ui/Button.astro";
 import NotchDivider from "../ui/NotchDivider.astro";
 import { whyUsCards } from "../../data/why-us";
 import { quoteUrl } from "../../config/site";
+
+// Íconos de línea (Lucide, ISC) con el mismo estilo que los de Servicios
+// (ServicesScroll): trazo de 2px, blanco, sobre un cuadro de color.
+const icons: Record<(typeof whyUsCards)[number]["icon"], string> = {
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  sliders:
+    '<path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/>',
+  cpu: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  monitor:
+    '<path d="M10 14v4"/><path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7"/><path d="M7 18h4"/><rect x="15" y="9" width="7" height="12" rx="2"/>',
+  messages:
+    '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
+};
+
+// Colores de fondo de los íconos: los mismos de Servicios, en orden
+const iconColors = ["#1B56FD", "#24bcfd", "#133DB4", "#3B82F6", "#0EA5E9"];
 ---
 
 <!-- Fondo azul con cuadrícula (global.css): el de /servicios, con el
@@ -24,15 +40,15 @@ import { quoteUrl } from "../../config/site";
 
   <div class="container why__inner">
     <header class="why__header">
-      <div class="section-tag reveal" style="--reveal-delay:.04s">
+      <div class="section-tag reveal reveal--text" style="--reveal-delay:.04s">
         ¿Por qué nosotros?
       </div>
 
-      <h2 class="why__title reveal" id="why-title" style="--reveal-delay:.12s">
+      <h2 class="why__title reveal reveal--text" id="why-title" style="--reveal-delay:.12s">
         Por qué trabajar con <span class="text-gradient">Novasore</span>
       </h2>
 
-      <p class="why__subtitle reveal" style="--reveal-delay:.2s">
+      <p class="why__subtitle reveal reveal--text" style="--reveal-delay:.2s">
         Lo que puedes esperar de nosotros desde el primer día.
       </p>
     </header>
@@ -47,8 +63,23 @@ import { quoteUrl } from "../../config/site";
               class="why__card card-dark reveal"
               style={`--reveal-delay:${(index * 0.06).toFixed(2)}s`}
             >
-              <span class="why__icon" aria-hidden="true">
-                <Icon name={card.icon} class="card-dark__glow" />
+              <span
+                class="why__icon card-dark__glow"
+                style={`--icon-bg:${iconColors[index % iconColors.length]}`}
+                aria-hidden="true"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  focusable="false"
+                  set:html={icons[card.icon]}
+                />
               </span>
               <h3 class="why__card-title">{card.title}</h3>
               <p class="why__card-desc">{card.description}</p>
@@ -151,21 +182,20 @@ import { quoteUrl } from "../../config/site";
       padding: 30px; /* fondo, borde y hover: .card-dark (card-dark.css) */
     }
 
+    /* Mismo estilo que .svc-card__icon (ServicesScroll) */
     .why__icon {
       display: grid;
       place-items: center;
-      width: 36px;
-      height: 36px;
-      border: 1px solid rgb(27 86 253 / 0.35);
-      border-radius: 8px;
-      background: rgb(27 86 253 / 0.12);
-      color: var(--color-primary); /* 3,3:1 sobre este fondo */
-      font-size: 18px; /* tamaño del ícono (1em) */
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--icon-bg);
+      color: #fff;
     }
 
     .why__card-title {
       margin: 20px 0 0;
-      font-size: var(--text-body);
+      font-size: var(--text-h3);
       font-weight: 500;
       line-height: var(--leading-snug);
       letter-spacing: var(--tracking-h3);
@@ -211,6 +241,13 @@ import { quoteUrl } from "../../config/site";
 
       .why__card {
         padding: 24px;
+      }
+    }
+
+    /* Móvil: el alto extra de arriba es para el resplandor de escritorio */
+    @media (max-width: 767px) {
+      .why {
+        padding-top: 80px;
       }
     }
   </style>

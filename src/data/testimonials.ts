@@ -1,4 +1,7 @@
 import type { ImageMetadata } from 'astro';
+import photoChristian from '../assets/testimonios/christian-davila.png';
+import photoDavid from '../assets/testimonios/david-mayorga.png';
+import photoRoberto from '../assets/testimonios/roberto-silva.png';
 
 export interface Testimonial {
   quote: string;
@@ -22,21 +25,21 @@ export const testimonials: readonly Testimonial[] = [
       'Buscaba quien me ayude con la página web de mi preuniversitario y el equipo de Novasore me ayudó. Estoy muy feliz con mi sitio web.',
     name: 'Christian Dávila',
     role: '', // TODO: cargo y empresa
-    // TODO: photo (foto real); sin ella se muestran las iniciales
+    photo: photoChristian,
   },
   {
     quote:
       'Gracias al sistema de chatbots que Novasore instaló, mi negocio ahora atiende clientes las 24 horas sin que yo tenga que estar presente.',
     name: 'David Mayorga',
     role: '', // TODO: cargo y empresa
-    // TODO: photo (foto real); sin ella se muestran las iniciales
+    photo: photoDavid,
   },
   {
     quote:
       'Increíble trabajo con nuestra tienda online. El diseño es moderno y la velocidad de carga es impresionante. Muy recomendados.',
     name: 'Roberto Silva',
     role: '', // TODO: cargo y empresa
-    // TODO: photo (foto real); sin ella se muestran las iniciales
+    photo: photoRoberto,
   },
 ];
 

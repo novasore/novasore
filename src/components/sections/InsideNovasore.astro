@@ -1,0 +1,150 @@
+---
+/**
+ * Portal de clientes Novasore (sección "Dentro de Novasore", diseño de
+ * Figma): no es un producto que vendemos, es un servicio gratis para todo
+ * cliente que contrate cualquiera de nuestros servicios. Tres columnas
+ * separadas por líneas finas. Va después de NovaHero.
+ */
+import Icon from "../ui/Icon.astro";
+
+const items = [
+  {
+    icon: "receipt_long",
+    title: "Contratos y facturas a la mano",
+    text: "Consulta tus contratos, documentos y facturas cuando quieras, sin tener que pedírnoslos.",
+  },
+  {
+    icon: "schedule_outline",
+    title: "Renovaciones bajo control",
+    text: "Las fechas de tu contrato, dominio y hosting siempre a la vista, para renovar a tiempo.",
+  },
+  {
+    icon: "smart_toy",
+    title: "Soporte técnico 24/7 con IA",
+    text: "Nuestro asistente de inteligencia artificial resuelve tus dudas técnicas a cualquier hora, todos los días.",
+  },
+] as const;
+---
+
+<section class="inside" aria-labelledby="inside-title">
+  <div class="container">
+    <header class="inside__head">
+      <p class="section-tag inside__tag reveal reveal--text">Dentro de Novasore</p>
+      <h2 id="inside-title" class="inside__title reveal reveal--text" style="--reveal-delay:.1s">
+        Tu portal Novasore, <span class="text-gradient">de por vida</span>
+      </h2>
+      <p class="inside__lead reveal reveal--text" style="--reveal-delay:.18s">
+        Gratis con cualquiera de nuestros servicios: todo lo que tienes con
+        nosotros, en un solo lugar.
+      </p>
+    </header>
+
+    <ul class="inside__grid">
+      {
+        items.map((item, i) => (
+          <li class="inside__item reveal" style={`--reveal-delay:${i * 0.08}s`}>
+            <Icon name={item.icon} class="inside__icon" />
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .inside {
+    padding: var(--section-padding-y-loose) 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .inside__head {
+    text-align: center;
+    margin-bottom: clamp(36px, 5vw, 56px);
+  }
+
+  /* Etiqueta: estilo global .section-tag (como en las demás secciones) */
+  .inside__tag {
+    margin-bottom: 20px;
+  }
+
+  .inside__title {
+    font-size: var(--text-h2);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-h2);
+    font-weight: 300;
+    text-wrap: balance;
+  }
+
+  .inside__lead {
+    max-width: 60ch;
+    margin: 18px auto 0;
+    font-size: var(--text-lead);
+    line-height: var(--leading-body);
+    color: #cbd5e1;
+    text-wrap: balance;
+  }
+
+  .inside__title .text-gradient {
+    font-weight: 600;
+  }
+
+  .inside__grid {
+    list-style: none;
+    display: grid;
+    gap: 32px;
+  }
+
+  @media (min-width: 900px) {
+    .inside__grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+
+    .inside__item {
+      padding-inline: clamp(24px, 3vw, 40px);
+    }
+
+    .inside__item:first-child {
+      padding-left: 0;
+    }
+
+    .inside__item:last-child {
+      padding-right: 0;
+    }
+
+    .inside__item + .inside__item {
+      border-left: 1px solid rgb(217 217 217 / 0.3);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .inside__item + .inside__item {
+      padding-top: 32px;
+      border-top: 1px solid rgb(217 217 217 / 0.2);
+    }
+  }
+
+  .inside__item :global(.inside__icon) {
+    font-size: 32px;
+    color: var(--color-primary);
+    margin-bottom: 16px;
+  }
+
+  .inside__item h3 {
+    font-size: var(--text-h3-lg);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-h3);
+    font-weight: 400;
+    color: #eaeffc;
+    margin-bottom: 14px;
+  }
+
+  .inside__item p {
+    font-size: var(--text-lead);
+    line-height: var(--leading-body);
+    color: rgb(234 239 252 / 0.8);
+  }
+</style>

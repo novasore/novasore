@@ -47,14 +47,14 @@ const ctaHref = whatsappUrl(
     <div class="container svc__inner">
       <header class="svc__intro">
         <!-- Misma etiqueta que las demás secciones (variante de fondo oscuro) -->
-        <p class="section-tag svc__tag reveal" style="--reveal-delay:.04s">
+        <p class="section-tag svc__tag reveal reveal--text" style="--reveal-delay:.04s">
           ¿Qué ofrecemos?
         </p>
-        <h2 class="svc__title reveal" id="svc-title" style="--reveal-delay:.12s">
+        <h2 class="svc__title reveal reveal--text" id="svc-title" style="--reveal-delay:.12s">
           Tecnología que impulsa <br class="svc__br" />tus ideas y transforma
           <span class="svc__title-accent text-gradient">tu forma de trabajar</span>
         </h2>
-        <p class="svc__lead reveal" style="--reveal-delay:.2s">
+        <p class="svc__lead reveal reveal--text" style="--reveal-delay:.2s">
           Diseñamos, desarrollamos y mantenemos las herramientas que tu negocio
           necesita para vender más y trabajar menos, desde tu primera página
           web hasta la automatización de tus procesos.
@@ -334,6 +334,11 @@ const ctaHref = whatsappUrl(
 
     .svc__lead {
       margin-inline: auto;
+    }
+
+    /* El final de la pila ya deja su propio aire (padding de .stack) */
+    .svc__inner {
+      padding-bottom: 0;
     }
   }
 

@@ -575,3 +575,14 @@ body {
     --flow-boost: 360deg;
   }
 }
+
+/* Títulos sin una palabra suelta en la última línea */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
