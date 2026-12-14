@@ -725,12 +725,13 @@
     if (dash) {
       countUp(dash, 1300, 1600);
 
-      // Repetir al pasar el mouse (solo mouse; como mucho una vez cada 1,2 s)
-      if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+      // Repetir al pasar el mouse o al tocar la tarjeta en pantallas táctiles
+      // (como mucho una vez cada 1,2 s)
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const ease = "cubic-bezier(0.4, 0, 0.2, 1)";
         const last = new WeakMap<Element, number>();
         dash.querySelectorAll<HTMLElement>(".card").forEach((card) => {
-          card.addEventListener("pointerenter", () => {
+          const replay = () => {
             const now = performance.now();
             if (now - (last.get(card) ?? 0) < 1200) return;
             last.set(card, now);
@@ -751,6 +752,12 @@
               [{ width: "0%" }, { width: "72%" }],
               { duration: 1100, easing: ease },
             );
+          };
+          card.addEventListener("pointerenter", (e) => {
+            if (e.pointerType === "mouse") replay();
+          });
+          card.addEventListener("pointerdown", (e) => {
+            if (e.pointerType !== "mouse") replay();
           });
         });
       }
