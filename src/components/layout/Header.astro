@@ -572,6 +572,17 @@ const links = [
       margin-left: auto;
     }
 
+    /* Móvil: solo logo y menú (Cotizar proyecto ya está en el hero) */
+    @media (max-width: 767px) {
+      .btn-contact {
+        display: none;
+      }
+
+      .header__toggle {
+        margin-left: auto;
+      }
+    }
+
     .header__toggle {
       order: 3;
     }

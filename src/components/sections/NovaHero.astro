@@ -233,12 +233,30 @@ const floaters = [
     flex-wrap: wrap;
   }
 
-  @media (max-width: 374px) {
+  /* Móvil: los dos botones en una fila, un poco más compactos */
+  @media (max-width: 560px) {
     .nhero__actions {
-      flex-direction: column;
-      align-items: stretch;
-      width: min(100%, 320px);
-      margin-inline: auto;
+      flex-wrap: nowrap;
+      gap: 10px;
+    }
+
+    .nhero__actions > :global(*) {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: var(--text-small);
+      white-space: nowrap;
+    }
+
+    .nhero__actions > :global(.ui-btn--primary) {
+      --btn-circle: 36px;
+    }
+
+    .nhero__actions :global(.ui-btn--primary .ui-btn__label) {
+      padding-inline: 8px 12px;
+    }
+
+    .nhero__actions > :global(.ui-btn--secondary) {
+      padding-inline: 16px;
     }
   }
 

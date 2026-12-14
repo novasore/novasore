@@ -575,11 +575,37 @@
   }
 
 
-  /* En móvil las tarjetas laterales saldrían diminutas: se ocultan */
+  /* Móvil: las tres tarjetas, más grandes que la ventana. El escenario usa
+     una unidad de 620 px de ancho (las tarjetas crecen ~2×) y la ventana
+     conserva la suya (1233), así no se sale del ancho. Las tarjetas van
+     por encima del degradado inferior. */
   @container (max-width: 560px) {
-    .card--sales,
+    .dash__stage {
+      --u: calc(100cqw / 620);
+      height: calc(450 * var(--u));
+    }
+
+    .win {
+      --u: calc(100cqw / 1233);
+    }
+
+    .card {
+      z-index: 3;
+    }
+
+    .card--admin {
+      left: calc(139 * var(--u));
+      top: calc(70 * var(--u));
+    }
+
+    .card--sales {
+      left: 0;
+      top: calc(250 * var(--u));
+    }
+
     .card--leads {
-      display: none;
+      left: calc(355 * var(--u));
+      top: calc(262 * var(--u));
     }
   }
 
