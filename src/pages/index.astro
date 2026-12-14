@@ -1,6 +1,11 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Hero from "../components/sections/Hero.astro";
+// Hero anterior desactivado (se conserva en components/sections/Hero.astro).
+// Para volver a usarlo: importarlo aquí y cambiar <NovaHero /> e
+// <InsideNovasore /> por <Hero />.
+// import Hero from "../components/sections/Hero.astro";
+import NovaHero from "../components/sections/NovaHero.astro";
+import InsideNovasore from "../components/sections/InsideNovasore.astro";
 import Mission from "../components/sections/Mission.astro";
 import WhyUs from "../components/sections/WhyUs.astro";
 import ServicesScroll from "../components/sections/ServicesScroll.astro";
@@ -35,7 +40,8 @@ const faqSchema = JSON.stringify({
   ogDescription="Estudio de desarrollo web en Ambato: creamos páginas web, tiendas en línea, aplicaciones y chatbots a la medida de tu negocio, pensados para crecer."
   ogImage="/Web-Novasore.jpg"
 >
-  <Hero />
+  <NovaHero />
+  <InsideNovasore />
   <Mission />
   <!-- Fuera de .shared-bg-wrapper: su overflow:hidden rompería el sticky -->
   <ServicesScroll />

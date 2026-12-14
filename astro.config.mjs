@@ -21,6 +21,5 @@ export default defineConfig({
   // el comportamiento anterior.
   compressHTML: true,
 
-  // /nuevo-inicio es una vista previa sin indexar
-  integrations: [sitemap({ filter: (page) => !page.includes('/nuevo-inicio') })],
+  integrations: [sitemap()],
 });
