@@ -17,6 +17,9 @@
  *   suavemente y sus animaciones se repiten (script de abajo).
  * Sin JS o con movimiento reducido se ve todo en su estado final.
  */
+
+// Colores con los que se enciende cada parte de la ventana de fondo
+const HL = ["#1b56fd", "#24bcfd", "#7c5cff", "#22c55e", "#f59e0b", "#ec4899"];
 ---
 
 <figure class="dash" data-dash>
@@ -27,28 +30,28 @@
     <!-- Ventana principal -->
     <div class="win">
       <div class="win__bar">
-        <i></i><i></i><i></i>
+        <i style="--mac:#ff5f57"></i><i style="--mac:#febc2e"></i><i style="--mac:#28c840"></i>
       </div>
       <aside class="win__side">
         <p class="win__brand">Novasore</p>
-        <span class="sk sk--active"><b></b></span>
-        {["Inicio", "Ventas", "Inventario", "Facturas", "Clientes", "Reportes"].map((item) => (
-          <span class="win__nav"><em></em>{item}</span>
+        <span class="sk sk--active" style={`--hl:${HL[0]}`}><b></b></span>
+        {["Inicio", "Ventas", "Inventario", "Facturas", "Clientes", "Reportes"].map((item, i) => (
+          <span class="win__nav" style={`--hl:${HL[i % HL.length]}`}><em></em>{item}</span>
         ))}
       </aside>
       <div class="win__main">
         <span class="sk sk--crumb"></span>
         <p class="win__h">Resumen</p>
-        <span class="sk sk--btn"></span>
+        <span class="sk sk--btn" style={`--hl:${HL[2]}`}></span>
         <div class="win__cards">
-          <span class="win__card"><small>Pedidos hoy</small><b>48</b></span>
-          <span class="win__card"><small>Por cobrar</small><b>$2.150</b></span>
-          <span class="win__card" data-stock><small>Stock bajo</small><b>10</b></span>
+          <span class="win__card" style={`--hl:${HL[1]}`} data-hover-count><small>Pedidos hoy</small><b>48</b></span>
+          <span class="win__card" style={`--hl:${HL[3]}`}><small>Por cobrar</small><b>$2.150</b></span>
+          <span class="win__card" style={`--hl:${HL[4]}`} data-stock data-hover-count><small>Stock bajo</small><b>10</b></span>
         </div>
         <p class="win__h win__h--sm">Movimientos</p>
         <div class="win__table">
-          {Array.from({ length: 5 }).map(() => (
-            <span class="row"><i></i><i></i><i></i><i></i></span>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <span class="row" style={`--hl:${HL[(i + 2) % HL.length]};--d:${i * 0.35}s`}><i></i><i></i><i></i><i></i></span>
           ))}
         </div>
       </div>
@@ -684,6 +687,152 @@
     background: #1b56fd;
   }
 
+  /* ---------- Ventana de fondo viva (prueba) ----------
+     Con el mouse encima, cada parte de la ventana de fondo se enciende con
+     su propio color (--hl). Las filas de la tabla tienen un brillo que las
+     recorre despacio, como datos que se están cargando. */
+  @media (hover: hover) {
+    /* Botones de la ventana: al pasar sobre la barra se encienden con los
+       colores de macOS (cerrar, minimizar, maximizar) y muestran su símbolo */
+    .win__bar i {
+      position: relative;
+      transition:
+        background-color 0.25s ease,
+        box-shadow 0.25s ease,
+        scale 0.25s var(--ease-out, ease);
+    }
+
+    .win__bar i::after {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-style: normal;
+      font-weight: 700;
+      font-size: calc(10 * var(--u));
+      line-height: 1;
+      color: rgb(0 0 0 / 0.55);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .win__bar i:nth-child(1)::after {
+      content: "×";
+    }
+
+    .win__bar i:nth-child(2)::after {
+      content: "−";
+    }
+
+    .win__bar i:nth-child(3)::after {
+      content: "+";
+    }
+
+    .win__bar:hover i {
+      background: var(--mac);
+      box-shadow: 0 0 calc(10 * var(--u)) color-mix(in srgb, var(--mac) 55%, transparent);
+    }
+
+    .win__bar:hover i::after {
+      opacity: 1;
+    }
+
+    .win__bar i:hover {
+      scale: 1.2;
+    }
+
+    .win__nav:hover {
+      color: #e8edf8;
+    }
+
+    .win__nav:hover em {
+      background: var(--hl);
+      box-shadow: 0 0 calc(14 * var(--u)) var(--hl);
+    }
+
+    .win__nav em {
+      transition:
+        background-color 0.3s ease,
+        box-shadow 0.3s ease;
+    }
+
+    .win__card {
+      transition:
+        background-color 0.35s ease,
+        box-shadow 0.35s ease,
+        translate 0.35s var(--ease-out, ease);
+    }
+
+    .win__card:hover {
+      translate: 0 calc(-4 * var(--u));
+      background: color-mix(in srgb, var(--hl) 14%, #18181b);
+      box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--hl) 65%, transparent),
+        0 calc(10 * var(--u)) calc(30 * var(--u)) color-mix(in srgb, var(--hl) 22%, transparent);
+    }
+
+    .win__card:hover small {
+      color: color-mix(in srgb, var(--hl) 60%, #e8edf8);
+    }
+
+    .win__card:hover b {
+      color: #fff;
+    }
+
+    .row {
+      border-radius: calc(6 * var(--u));
+      transition: background-color 0.3s ease;
+    }
+
+    .row:hover {
+      background: color-mix(in srgb, var(--hl) 8%, transparent);
+    }
+
+    .row:hover i {
+      background: color-mix(in srgb, var(--hl) 35%, #1f1f22);
+    }
+
+    .row:hover i:first-child {
+      background: var(--hl);
+    }
+
+    .sk--btn,
+    .sk--active b {
+      transition:
+        background-color 0.3s ease,
+        box-shadow 0.3s ease;
+    }
+
+    .sk--btn:hover,
+    .sk--active:hover b {
+      background: var(--hl);
+      box-shadow: 0 0 calc(18 * var(--u)) color-mix(in srgb, var(--hl) 45%, transparent);
+    }
+  }
+
+  .row i {
+    position: relative;
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .row i::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hl) 45%, transparent), transparent);
+      translate: -100% 0;
+      animation: row-shimmer 3.2s ease-in-out var(--d, 0s) infinite;
+    }
+  }
+
+  @keyframes row-shimmer {
+    60%,
+    100% {
+      translate: 100% 0;
+    }
+  }
+
   /* ---------- Luz que recorre los bordes (border beam) ----------
      Un degradado cónico que gira, recortado al borde de 1px con una
      máscara; se enciende y se apaga despacio. Solo en la ventana de fondo. */
@@ -1043,5 +1192,29 @@
         startTour(dash);
       }
     }
+  }
+
+  // Al pasar el mouse por "Pedidos hoy" y "Stock bajo", su cifra cuenta
+  // desde 1 hasta su valor (frenando al final)
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll<HTMLElement>("[data-hover-count]").forEach((card) => {
+      const num = card.querySelector("b");
+      if (!num) return;
+      const target = Number(num.textContent) || 0;
+      let raf = 0;
+      card.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse" || target < 1) return;
+        cancelAnimationFrame(raf);
+        const start = performance.now();
+        const duration = Math.min(1400, 500 + target * 18);
+        const tick = (now: number) => {
+          const k = Math.min(1, (now - start) / duration);
+          const eased = 1 - (1 - k) ** 3;
+          num.textContent = String(Math.max(1, Math.round(eased * target)));
+          if (k < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      });
+    });
   }
 </script>

@@ -27,7 +27,7 @@ export const site = {
     x: 'https://x.com/novasoreTech',
   },
   /**
-   * Promoción de las cintas azules (DiscountBanner y MacbookSection). Se
+   * Promoción de la cinta azul (DiscountBanner). Se
    * muestra en mayúsculas y solo hasta `endDate` (incluido, hora de
    * Ecuador). Para una promoción nueva: cambiar los tres campos.
    */

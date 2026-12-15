@@ -16,6 +16,16 @@
       "source": "/contacto",
       "destination": "/#footer",
       "permanent": true
+    },
+    {
+      "source": "/servicios",
+      "destination": "/#servicios",
+      "permanent": true
+    },
+    {
+      "source": "/paginas-web-ambato",
+      "destination": "/#servicios",
+      "permanent": true
     }
   ]
 }

@@ -114,7 +114,7 @@
 }
 
 /* ==== Microanimaciones de íconos (hover en tarjetas) ====
-   Las usan Services y PaginasWebHero. */
+   Quedan disponibles para tarjetas con íconos. */
 @keyframes bounce-rotate {
   0%,
   100% {

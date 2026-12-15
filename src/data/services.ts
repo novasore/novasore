@@ -1,39 +1,6 @@
-export const featuredServices = [
-  {
-    title: 'Diseño y Desarrollo de Páginas Web',
-    description:
-      'Creamos sitios rápidos y modernos, listos para escalar tu negocio.',
-    icon: 'language',
-    link: '/paginas-web-ambato',
-  },
-  {
-    title: 'Diseño y Desarrollo de Tiendas en Línea',
-    description:
-      'Tiendas completas con sistemas de pago y gestión de inventario.',
-    icon: 'storefront',
-    link: '/servicios',
-  },
-  {
-    title: 'Automatización & IA',
-    description:
-      'Soluciones de automatización para optimizar tus ventas 24/7.',
-    icon: 'psychology',
-    link: '/servicios',
-  },
-  {
-    title: 'Correo Empresarial y SEO',
-    description:
-      'Correos con el nombre de tu marca y un sitio optimizado para que tus clientes te encuentren en Google.',
-    icon: 'trending_up',
-    link: '/servicios',
-  },
-] as const;
-
 /* ------------------------------------------------------------------------ */
 /* Servicios del estudio: fuente única para la sección de servicios del     */
 /* inicio (ServicesScroll.astro), el dropdown del header y el footer.       */
-/* `featuredServices` de arriba solo lo usa Services.astro                  */
-/* (/servicios) y se elimina cuando se rediseñe esa página.                 */
 /* ------------------------------------------------------------------------ */
 
 /** Ícono lineal (Lucide) de la tarjeta; ver ServicesScroll.astro. */
