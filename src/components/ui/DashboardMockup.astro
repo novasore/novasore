@@ -43,7 +43,7 @@
         <div class="win__cards">
           <span class="win__card"><small>Pedidos hoy</small><b>48</b></span>
           <span class="win__card"><small>Por cobrar</small><b>$2.150</b></span>
-          <span class="win__card"><small>Stock bajo</small><b>6</b></span>
+          <span class="win__card" data-stock><small>Stock bajo</small><b>10</b></span>
         </div>
         <p class="win__h win__h--sm">Movimientos</p>
         <div class="win__table">
@@ -96,6 +96,18 @@
       <span class="goal"><span class="goal__fill"></span></span>
       <p class="goal__label">72% de la meta</p>
     </div>
+
+    <!-- Cursor simulado que recorre el panel (solo con JS y movimiento) -->
+    <span class="dash__cursor">
+      <svg viewBox="0 0 24 24" width="100%" height="100%">
+        <path
+          d="M5 3.2v15.6c0 .7.8 1 1.3.5l3.6-3.7 2.4 5.4c.2.4.6.6 1 .4l1.8-.8c.4-.2.6-.6.4-1l-2.4-5.3h5.1c.7 0 1-.8.5-1.3L6.3 2.7C5.8 2.2 5 2.5 5 3.2Z"
+          fill="#fff"
+          stroke="#0b0b0d"
+          stroke-width="1.2"
+          stroke-linejoin="round"></path>
+      </svg>
+    </span>
   </div>
 </figure>
 
@@ -145,6 +157,9 @@
     background: linear-gradient(#111114, #0b0b0d);
     border: 1px solid rgb(255 255 255 / 0.08);
     overflow: hidden;
+    /* Su luz de borde (::before) queda dentro de la ventana, detrás de las
+       tarjetas flotantes */
+    isolation: isolate;
   }
 
   .win__bar {
@@ -609,6 +624,126 @@
     }
   }
 
+  /* ---------- Cursor simulado (recorrido automático) ----------
+     El script mueve .dash__cursor despacio por la ventana de fondo (menú,
+     "Stock bajo" y filas); la parte bajo el cursor recibe .is-sim y se enciende.
+     No toca las tarjetas flotantes. */
+  .dash__cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 4;
+    width: clamp(14px, calc(24 * var(--u)), 24px);
+    height: clamp(14px, calc(24 * var(--u)), 24px);
+    pointer-events: none;
+    opacity: 0;
+    filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.5));
+    transition: opacity 0.4s ease;
+  }
+
+  .dash.is-touring .dash__cursor {
+    opacity: 1;
+  }
+
+  .win__nav {
+    transition:
+      color 0.3s ease,
+      background-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  .win__nav.is-sim {
+    color: #e8edf8;
+  }
+
+  .win__nav.is-sim em {
+    background: #1b56fd;
+  }
+
+  .row i,
+  .win__card {
+    transition:
+      background-color 0.4s ease,
+      box-shadow 0.4s ease;
+  }
+
+  .win__card.is-sim {
+    background: #1d1f26;
+    box-shadow: inset 0 0 0 1px rgb(61 123 255 / 0.45);
+  }
+
+  .win__card.is-sim b {
+    color: #fff;
+  }
+
+  .row.is-sim i {
+    background: #2c3550;
+  }
+
+  .row.is-sim i:first-child {
+    background: #1b56fd;
+  }
+
+  /* ---------- Luz que recorre los bordes (border beam) ----------
+     Un degradado cónico que gira, recortado al borde de 1px con una
+     máscara; se enciende y se apaga despacio. Solo en la ventana de fondo. */
+  @property --beam {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  .win::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--beam),
+      transparent 0deg,
+      transparent 250deg,
+      rgb(61 123 255 / 0.9) 320deg,
+      rgb(150 205 255) 345deg,
+      transparent 360deg
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js-reveal) .win::before {
+      animation:
+        beam-spin var(--beam-spin, 7s) linear infinite,
+        beam-glow var(--beam-glow, 9s) ease-in-out var(--beam-delay, 3s) infinite;
+    }
+  }
+
+  @keyframes beam-spin {
+    to {
+      --beam: 360deg;
+    }
+  }
+
+  @keyframes beam-glow {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    35%,
+    60% {
+      opacity: 1;
+    }
+  }
+
   /* ---------- Entrada de las tarjetas ---------- */
   @property --p {
     syntax: "<number>";
@@ -690,6 +825,150 @@
    * tarjeta al pasar el mouse (cifras, línea, dona y barra). Sin JS o con
    * movimiento reducido queda todo en su estado final.
    */
+  /*
+   * Recorrido del cursor simulado: pasa despacio por partes de la ventana
+   * de fondo y las enciende (.is-sim) mientras está encima. Solo mientras
+   * el panel está en pantalla y el mouse real no está encima.
+   */
+  function startTour(dash: HTMLElement) {
+    const stage = dash.querySelector<HTMLElement>(".dash__stage");
+    const cursor = dash.querySelector<HTMLElement>(".dash__cursor");
+    if (!stage || !cursor) return;
+
+    const all = (s: string) => [...dash.querySelectorAll<HTMLElement>(s)];
+    const navs = all(".win__nav");
+    const rows = all(".win__table .row");
+    const stock = dash.querySelector<HTMLElement>("[data-stock]");
+    const stockNum = stock?.querySelector("b");
+    // Recorrido: baja por el menú, va a "Stock bajo" (cuenta de 1 a 10) y
+    // baja por las filas. Las partes tapadas por una tarjeta flotante se
+    // saltan (ver covered).
+    const stops = [...navs, stock, ...rows.slice(0, 3)].filter(
+      (el): el is HTMLElement => !!el,
+    );
+
+    // Seno de entrada y salida: arranca y frena con suavidad
+    const ease = "cubic-bezier(0.37, 0, 0.63, 1)";
+    let x = 0;
+    let y = 0;
+    let i = 0;
+    let visible = false;
+    let userHere = false;
+    let timer = 0;
+    let current: HTMLElement | null = null;
+
+    const point = (el: HTMLElement) => {
+      const s = stage.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const wide = el.classList.contains("row");
+      // En "Stock bajo" apunta a la cifra (abajo a la izquierda)
+      if (el === stock) {
+        return { x: r.left - s.left + r.width * 0.16, y: r.top - s.top + r.height * 0.72 };
+      }
+      return {
+        x: r.left - s.left + (wide ? r.width * 0.35 : Math.min(r.width * 0.5, r.height * 2)),
+        y: r.top - s.top + r.height * 0.55,
+      };
+    };
+
+    const moveTo = (nx: number, ny: number, duration: number) => {
+      cursor.animate([{ translate: `${x}px ${y}px` }, { translate: `${nx}px ${ny}px` }], {
+        duration,
+        easing: ease,
+        fill: "forwards",
+      });
+      x = nx;
+      y = ny;
+    };
+
+    // Cuenta de 1 a 10 en la cifra de "Stock bajo" (STEP ms por número)
+    const STEP = 170;
+    const COUNT_TO = 10;
+    const countStock = (el: HTMLElement) => {
+      el.textContent = "1";
+      for (let n = 2; n <= COUNT_TO; n++) {
+        window.setTimeout(() => (el.textContent = String(n)), (n - 1) * STEP);
+      }
+    };
+
+    // ¿Hay una tarjeta flotante encima de ese punto?
+    const covered = (p: { x: number; y: number }) => {
+      const s = stage.getBoundingClientRect();
+      return document
+        .elementsFromPoint(s.left + p.x, s.top + p.y)
+        .some((el) => el.closest(".card"));
+    };
+
+    const step = () => {
+      if (!visible || userHere) return;
+      let target = stops[i % stops.length];
+      let p = point(target);
+      for (let n = 0; n < stops.length && covered(p); n++) {
+        i++;
+        target = stops[i % stops.length];
+        p = point(target);
+      }
+      i++;
+      const dist = Math.hypot(p.x - x, p.y - y);
+      const travel = Math.min(3400, Math.max(1700, dist * 5.5));
+      moveTo(p.x, p.y, travel);
+      // Al llegar se apaga la parte anterior y se enciende la nueva. En
+      // "Stock bajo" espera a que termine la cuenta antes de seguir.
+      const isStock = target === stock && !!stockNum;
+      timer = window.setTimeout(() => {
+        current?.classList.remove("is-sim");
+        current = target;
+        target.classList.add("is-sim");
+        if (isStock) countStock(stockNum!);
+        timer = window.setTimeout(step, isStock ? COUNT_TO * STEP + 1400 : 1800);
+      }, isStock ? travel : travel * 0.85);
+    };
+
+    const stop = () => {
+      clearTimeout(timer);
+      current?.classList.remove("is-sim");
+      current = null;
+      dash.classList.remove("is-touring");
+    };
+
+    const resume = () => {
+      if (!dash.dataset.tourReady || !visible || userHere) return;
+      if (dash.classList.contains("is-touring")) return;
+      dash.classList.add("is-touring");
+      timer = window.setTimeout(step, 600);
+    };
+
+    // Posición inicial: en la ventana, a la izquierda
+    const s = stage.getBoundingClientRect();
+    moveTo(s.width * 0.3, s.height * 0.6, 0);
+
+    dash.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse") return;
+      userHere = true;
+      stop();
+    });
+    dash.addEventListener("pointerleave", (e) => {
+      if (e.pointerType !== "mouse") return;
+      userHere = false;
+      timer = window.setTimeout(resume, 1500);
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) resume();
+        else stop();
+      },
+      { threshold: 0.25 },
+    ).observe(dash);
+
+    // Empieza cuando terminó la entrada de las tarjetas
+    window.setTimeout(() => {
+      dash.dataset.tourReady = "1";
+      resume();
+    }, 3200);
+  }
+
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const fmt = (n: number, decimals: number) =>
       n.toLocaleString("de-DE", {
@@ -760,6 +1039,8 @@
             if (e.pointerType !== "mouse") replay();
           });
         });
+
+        startTour(dash);
       }
     }
   }

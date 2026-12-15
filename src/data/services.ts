@@ -50,7 +50,8 @@ export interface StudioService {
   color: string;
   /** Datos del dropdown "Servicios" del header. */
   menu: {
-    description: string;
+    /** Nombre corto para el menú. */
+    title: string;
     /** Nombre del ícono (ver components/ui/icons.ts). */
     icon: string;
   };
@@ -66,7 +67,7 @@ export const studioServices: readonly StudioService[] = [
     icon: 'monitor',
     color: '#1B56FD',
     menu: {
-      description: 'Sitios, landing pages y tiendas rápidas, hechas a medida.',
+      title: 'Sitios web',
       icon: 'language',
     },
   },
@@ -79,7 +80,7 @@ export const studioServices: readonly StudioService[] = [
     icon: 'dashboard',
     color: '#24bcfd',
     menu: {
-      description: 'Sistemas internos y herramientas hechas para tu negocio.',
+      title: 'Aplicaciones web',
       icon: 'widgets',
     },
   },
@@ -92,7 +93,7 @@ export const studioServices: readonly StudioService[] = [
     icon: 'bot',
     color: '#133DB4',
     menu: {
-      description: 'Procesos que se hacen solos y asistentes que atienden 24/7.',
+      title: 'Chatbots con IA',
       icon: 'smart_toy',
     },
   },
@@ -105,7 +106,7 @@ export const studioServices: readonly StudioService[] = [
     icon: 'search',
     color: '#3B82F6',
     menu: {
-      description: 'Que te encuentren en Google, empezando por tu ciudad.',
+      title: 'SEO',
       icon: 'trending_up',
     },
   },
@@ -118,7 +119,7 @@ export const studioServices: readonly StudioService[] = [
     icon: 'headset',
     color: '#0EA5E9',
     menu: {
-      description: 'Correos, dominios, hosting y mantenimiento, de forma remota.',
+      title: 'Soporte técnico',
       icon: 'support_agent',
     },
   },

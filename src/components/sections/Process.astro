@@ -34,7 +34,7 @@ const steps = processSteps.map((step, index) => ({
     <ol class="stack stack--from-md process__list" role="list" data-stack>
       {
         steps.map((step) => (
-          <li class="stack__item reveal" style={`--i:${step.index}`}>
+          <li class="stack__item reveal reveal--card" style={`--i:${step.index}`}>
             <article
               class="stack__card pstep card-dark card-mesh"
               aria-labelledby={`pstep-${step.number}`}

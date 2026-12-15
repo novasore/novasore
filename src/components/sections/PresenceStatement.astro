@@ -1,81 +1,108 @@
 ---
-// Bloque "SOLUCIONES A MEDIDA…" con relleno de texto ligado al scroll.
-// "SIN LÍMITES." toma el degradado de los títulos cuando su línea termina
-// de rellenarse (el script marca la línea con data-filled).
-// Extraído de Services.astro sin cambios de diseño ni de animación.
+// Bloque "SOLUCIONES A MEDIDA…" con aparición letra por letra ligada al
+// scroll (scroll-scrubbed split text reveal): a medida que se baja, cada
+// letra sube desde abajo, pasa de borrosa a nítida y de tenue a blanca.
+// "SIN LÍMITES." lleva el degradado de los títulos repartido por letra.
 // Se usa en el inicio (tras ServicesScroll) y dentro de Services.astro (/servicios).
+
+type Char = { ch: string; i: number; hl?: { k: number; n: number } };
+
+const lines: { text: string; highlight?: string }[] = [
+  { text: "SOLUCIONES A MEDIDA" },
+  { text: "PARA QUE TU NEGOCIO" },
+  { text: "AVANCE ", highlight: "SIN LÍMITES." },
+];
+
+// Índice global de cada letra (los espacios no cuentan)
+let count = 0;
+const split = (str: string, hl = false): Char[] => {
+  const letters = [...str];
+  const n = letters.filter((c) => c !== " ").length;
+  let k = 0;
+  return letters.map((ch) =>
+    ch === " "
+      ? { ch, i: -1 }
+      : { ch, i: count++, hl: hl ? { k: k++, n } : undefined },
+  );
+};
+const rendered = lines.map((line) => ({
+  plain: split(line.text),
+  hl: line.highlight ? split(line.highlight, true) : [],
+}));
+const total = count;
 ---
 
-<div class="container scroll-reveal-container">
-  <p class="scroll-reveal-text">
-    <span
-      class="scroll-line reveal"
-      data-line="1"
-      style="--reveal-delay:.08s"
-      >SOLUCIONES A MEDIDA</span
-    >{" "}
-    <span
-      class="scroll-line reveal"
-      data-line="2"
-      style="--reveal-delay:.16s"
-      >PARA QUE TU NEGOCIO</span
-    >{" "}
-    <span
-      class="scroll-line reveal"
-      data-line="3"
-      style="--reveal-delay:.24s"
-      >AVANCE <span class="highlight">SIN LÍMITES.</span></span
-    >
+<div class="container scroll-reveal-container" data-split-reveal style={`--total:${total}`}>
+  <p class="scroll-reveal-text" aria-label={lines.map((l) => l.text + (l.highlight ?? "")).join(" ")}>
+    {
+      rendered.map((line) => (
+        <span class="scroll-line" aria-hidden="true">
+          {line.plain.map((c) =>
+            c.i < 0 ? " " : <span class="char" style={`--i:${c.i}`}>{c.ch}</span>,
+          )}
+          {line.hl.map((c) =>
+            c.i < 0 ? (
+              " "
+            ) : (
+              <span
+                class="char char--hl"
+                style={`--i:${c.i};--k:${c.hl!.k};--n:${c.hl!.n}`}
+              >
+                {c.ch}
+              </span>
+            ),
+          )}
+        </span>
+      ))
+    }
   </p>
 </div>
 
 <script>
-  function initScrollReveal() {
-    const lines = document.querySelectorAll(
-      ".scroll-line",
-    ) as NodeListOf<HTMLElement>;
-    if (!lines.length) return;
+  // Progreso 0–1 según la posición del bloque; cada letra se anima en su
+  // tramo (WINDOW letras de ancho) con opacidad, subida y desenfoque.
+  const WINDOW = 6;
 
-    const updateScroll = () => {
-      const container = document.querySelector(".scroll-reveal-container");
-      if (!container) return;
+  function initSplitReveal() {
+    const root = document.querySelector<HTMLElement>("[data-split-reveal]");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "1";
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.add("is-static");
+      return;
+    }
 
-      const rect = container.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
+    const chars = [...root.querySelectorAll<HTMLElement>(".char")];
+    const total = chars.length;
+    let ticking = false;
 
-      // Calcular progreso general (0 a 1)
-      const start = windowHeight * 0.85;
-      const end = windowHeight * 0.25;
-
-      let overallProgress = 0;
-      if (rect.top < start) {
-        overallProgress = 1 - (rect.top - end) / (start - end);
-      }
-      overallProgress = Math.min(Math.max(overallProgress, 0), 1);
-
-      // Dividir el progreso entre las 3 líneas
-      // Línea 1: 0% - 33%, Línea 2: 33% - 66%, Línea 3: 66% - 100%
-      lines.forEach((line, index) => {
-        const lineStart = index / lines.length;
-        const lineEnd = (index + 1) / lines.length;
-
-        let lineProgress = 0;
-        if (overallProgress > lineStart) {
-          lineProgress = (overallProgress - lineStart) / (lineEnd - lineStart);
-        }
-        lineProgress = Math.min(Math.max(lineProgress, 0), 1);
-
-        line.style.setProperty("--line-progress", `${lineProgress * 100}%`);
-        line.toggleAttribute("data-filled", lineProgress >= 1);
+    const update = () => {
+      ticking = false;
+      const rect = root.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const start = vh * 0.9;
+      const end = vh * 0.3;
+      const p = Math.min(Math.max((start - rect.top) / (start - end), 0), 1);
+      const head = p * (total + WINDOW);
+      chars.forEach((el, i) => {
+        const k = Math.min(Math.max((head - i) / WINDOW, 0), 1);
+        el.style.setProperty("--k-in", k.toFixed(3));
       });
     };
 
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    updateScroll();
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    update();
   }
 
-  document.addEventListener("astro:page-load", initScrollReveal);
-  initScrollReveal();
+  document.addEventListener("astro:page-load", initSplitReveal);
+  initSplitReveal();
 </script>
 
 <style>
@@ -104,39 +131,34 @@
 
   .scroll-line {
     display: block;
-    --line-progress: 0%;
-    background: linear-gradient(
-      to right,
-      #ffffff 0%,
-      #ffffff var(--line-progress),
-      rgba(255, 255, 255, 0.15) var(--line-progress),
-      rgba(255, 255, 255, 0.15) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
     white-space: nowrap;
   }
 
-  /* El degradado entra de izquierda a derecha al completarse la línea;
-     antes, el texto muestra el relleno blanco de la línea. */
-  .scroll-line .highlight {
-    background: var(--text-gradient)
-      0 0 / 0% 100% no-repeat;
+  /* Cada letra: --k-in va de 0 (tenue, abajo, borrosa) a 1 (en su sitio) */
+  .char {
+    --k-in: 0;
+    display: inline-block;
+    color: #fff;
+    opacity: calc(0.1 + 0.9 * var(--k-in));
+    translate: 0 calc((1 - var(--k-in)) * 0.45em);
+    filter: blur(calc((1 - var(--k-in)) * 8px));
+    will-change: opacity, translate, filter;
+  }
+
+  /* Degradado de los títulos repartido entre las letras de "SIN LÍMITES." */
+  .char--hl {
+    background: var(--text-gradient);
+    background-size: calc(var(--n) * 100%) 100%;
+    background-position: calc(var(--k) / (var(--n) - 1) * 100%) 0;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    transition: background-size 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .scroll-line[data-filled] .highlight {
-    background-size: 100% 100%;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .scroll-line .highlight {
-      transition: none;
-    }
+  .is-static .char {
+    opacity: 1;
+    translate: none;
+    filter: none;
   }
 
   @media (max-width: 767px) {

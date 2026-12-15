@@ -30,7 +30,6 @@ const icons: Record<StudioServiceIcon, string> = {
 const items = studioServices.map((service, index) => ({
   ...service,
   index,
-  number: String(index + 1).padStart(2, "0"),
 }));
 
 const ctaHref = whatsappUrl(
@@ -75,7 +74,7 @@ const ctaHref = whatsappUrl(
       <ol class="stack" role="list" data-stack>
         {
           items.map((service) => (
-            <li class="stack__item" id={service.id} style={`--i:${service.index}`}>
+            <li class="stack__item reveal reveal--card" id={service.id} style={`--i:${service.index}`}>
               <article class="stack__card svc-card card-dark card-mesh" aria-labelledby={`${service.id}-title`}>
                 <span
                   class="svc-card__icon card-dark__glow"
@@ -94,9 +93,6 @@ const ctaHref = whatsappUrl(
                     focusable="false"
                     set:html={icons[service.icon]}
                   />
-                </span>
-                <span class="svc-card__number" aria-hidden="true">
-                  {service.number}
                 </span>
                 <h3 class="svc-card__title" id={`${service.id}-title`}>
                   {service.title}
@@ -120,7 +116,6 @@ const ctaHref = whatsappUrl(
   .svc {
     --svc-bg: #000;
     --svc-muted: #a1a7b3;
-    --svc-accent: #1b56fd;
     /* Última línea del título: degradado de la marca pedido para esta sección */
     --text-gradient: linear-gradient(90deg, #1b56fd 0%, #24bcfd 100%);
 
@@ -245,17 +240,8 @@ const ctaHref = whatsappUrl(
     color: #fff;
   }
 
-  .svc-card__number {
-    margin-top: 20px;
-    font-size: var(--text-small);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: var(--tracking-small);
-    color: var(--svc-accent);
-  }
-
   .svc-card__title {
-    margin: 6px 0 0;
+    margin: 20px 0 0;
     font-size: var(--text-h3-lg);
     font-weight: 500;
     line-height: var(--leading-snug);
@@ -343,7 +329,7 @@ const ctaHref = whatsappUrl(
   }
 
   @media (max-width: 480px) {
-    .svc-card__number {
+    .svc-card__title {
       margin-top: 16px;
     }
 

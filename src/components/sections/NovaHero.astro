@@ -261,6 +261,14 @@ const floaters = [
     margin-top: clamp(48px, 7vh, 80px);
   }
 
+  /* La parte baja de la ventana se desvanece y queda vacía: se recorta para
+     que la sección siguiente suba. En móvil no, ahí las tarjetas van abajo. */
+  @media (min-width: 768px) {
+    .nhero__dash {
+      margin-bottom: -6%;
+    }
+  }
+
   /* ---------- Íconos flotantes ---------- */
   .nhero__floaters {
     display: none;

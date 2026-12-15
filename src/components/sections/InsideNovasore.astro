@@ -5,21 +5,33 @@
  * cliente que contrate cualquiera de nuestros servicios. Tres columnas
  * separadas por líneas finas. Va después de NovaHero.
  */
-import Icon from "../ui/Icon.astro";
+
+// Íconos de línea (Lucide, ISC) con el mismo estilo que los de Servicios
+// (ServicesScroll): trazo de 2px, blanco, sobre un cuadro de color.
+const icons = {
+  receipt:
+    '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/>',
+  calendarClock:
+    '<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><path d="M17.5 17.5 16 16.3V14"/><circle cx="16" cy="16" r="6"/>',
+  bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+};
 
 const items = [
   {
-    icon: "receipt_long",
+    icon: icons.receipt,
+    color: "#1B56FD",
     title: "Contratos y facturas a la mano",
     text: "Consulta tus contratos, documentos y facturas cuando quieras, sin tener que pedírnoslos.",
   },
   {
-    icon: "schedule_outline",
+    icon: icons.calendarClock,
+    color: "#24bcfd",
     title: "Renovaciones bajo control",
     text: "Las fechas de tu contrato, dominio y hosting siempre a la vista, para renovar a tiempo.",
   },
   {
-    icon: "smart_toy",
+    icon: icons.bot,
+    color: "#133DB4",
     title: "Soporte técnico 24/7 con IA",
     text: "Nuestro asistente de inteligencia artificial resuelve tus dudas técnicas a cualquier hora, todos los días.",
   },
@@ -43,7 +55,20 @@ const items = [
       {
         items.map((item, i) => (
           <li class="inside__item reveal" style={`--reveal-delay:${i * 0.08}s`}>
-            <Icon name={item.icon} class="inside__icon" />
+            <span class="inside__icon" style={`--icon-bg:${item.color}`} aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                focusable="false"
+                set:html={item.icon}
+              />
+            </span>
             <h3>{item.title}</h3>
             <p>{item.text}</p>
           </li>
@@ -55,9 +80,15 @@ const items = [
 
 <style>
   .inside {
-    padding: var(--section-padding-y-loose) 0;
+    padding: 56px 0 var(--section-padding-y-loose);
     background: var(--color-bg);
     color: var(--color-text);
+  }
+
+  @media (min-width: 768px) {
+    .inside {
+      padding-top: 88px;
+    }
   }
 
   .inside__head {
@@ -127,10 +158,16 @@ const items = [
     }
   }
 
-  .inside__item :global(.inside__icon) {
-    font-size: 32px;
-    color: var(--color-primary);
-    margin-bottom: 16px;
+  /* Mismo estilo que .svc-card__icon (ServicesScroll) */
+  .inside__icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--icon-bg);
+    color: #fff;
+    margin-bottom: 20px;
   }
 
   .inside__item h3 {
