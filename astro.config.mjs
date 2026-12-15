@@ -8,7 +8,7 @@ export default defineConfig({
   // Única fuente de la URL del sitio: canonical, og:url, sitemap, robots.txt
   // y JSON-LD salen de aquí.
   // TODO: confirmar dominio final (por ahora, la URL activa en Vercel).
-  site: 'https://inovasore.vercel.app',
+  site: 'https://www.novasore.com.ec',
 
   build: {
     // CSS en archivos con hash en /_astro/ (caché larga, ver vercel.json);

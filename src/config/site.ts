@@ -5,12 +5,12 @@
  * `quoteUrl` (botones de cotizar y de contacto). El resto de componentes,
  * `astro.config.mjs` y `robots.txt` se conectan en la etapa de rebranding.
  *
- * Ojo: `url` apunta a novasore.com.ec, que todavía no está registrado.
- * No usarlo como dominio canónico hasta registrarlo.
+ * Dominio oficial: www.novasore.com.ec (novasore.com.ec redirige a www).
+ * Debe coincidir con `site` de astro.config.mjs.
  */
 export const site = {
   name: 'Novasore',
-  url: 'https://novasore.com.ec',
+  url: 'https://www.novasore.com.ec',
   /**
    * Correo oficial (footer y JSON-LD).
    * TODO: confirmar; info@novasore.com.ec todavía no está activo.
