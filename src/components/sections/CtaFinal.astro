@@ -1,0 +1,165 @@
+---
+/**
+ * Llamado final (#cotizar), después de las preguntas frecuentes.
+ * Tarjeta de vidrio (glassmorphism) con título, subtítulo y un botón a
+ * WhatsApp. Detrás, un círculo degradado con los azules de la marca, centrado
+ * en el borde inferior de la tarjeta, que baja hasta detrás del footer (también
+ * de vidrio) y se mueve despacio (quieto con reducir movimiento).
+ * Fondo: la misma cuadrícula de puntos interactiva del hero.
+ */
+import Button from "../ui/Button.astro";
+import { quoteUrl } from "../../config/site";
+---
+
+<section class="cta" id="cotizar" aria-labelledby="cta-title">
+  <div class="container cta__inner">
+    <div class="cta__glow" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="cta__card" data-cta-card>
+      <canvas class="cta__dots" aria-hidden="true" data-cta-dots></canvas>
+
+      <h2 id="cta-title" class="cta__title">
+        ¿Listo para llevar tu negocio
+        <span class="text-gradient">al siguiente nivel?</span>
+      </h2>
+      <p class="cta__lead">
+        Cuéntanos tu idea y te ayudamos a convertirla en una página web, una
+        tienda o un sistema que trabaje por ti. Sin compromiso.
+      </p>
+      <Button href={quoteUrl} target="_blank" rel="noopener noreferrer">
+        Cotizar proyecto<span class="sr-only"> (se abre WhatsApp en una pestaña nueva)</span>
+      </Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* z-index 0: la sección queda debajo del footer (z-index 1), así el
+     círculo que baja se ve a través del vidrio del footer */
+  .cta {
+    position: relative;
+    z-index: 0;
+    padding: 0 0 var(--section-padding-y-loose);
+  }
+
+  .cta__inner {
+    position: relative;
+  }
+
+  .cta__card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(48px, 7vw, 80px) clamp(20px, 5vw, 64px) clamp(56px, 8vw, 96px);
+    border-radius: 28px;
+    background: rgb(11 13 16 / 0.6);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(140%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.09),
+      inset 0 1px 0 rgb(255 255 255 / 0.06);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .cta__dots {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .cta__title {
+    max-width: 20ch;
+    margin: 0;
+    font-size: var(--text-h2);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-h2);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .cta__lead {
+    max-width: 52ch;
+    margin: 20px 0 32px;
+    font-size: var(--text-lead);
+    line-height: var(--leading-body);
+    color: rgb(241 245 249 / 0.68);
+  }
+
+  /* Círculo degradado: centrado en el borde inferior de la tarjeta; la
+     mitad de abajo cae detrás del footer */
+  .cta__glow {
+    position: absolute;
+    left: 50%;
+    bottom: calc(-1 * var(--section-padding-y-loose));
+    width: min(760px, 92vw);
+    aspect-ratio: 1.25;
+    translate: -50% 50%;
+    filter: blur(70px);
+    pointer-events: none;
+  }
+
+  .cta__glow span {
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .cta__glow span:nth-child(1) {
+    inset: 10% 40% 10% 2%;
+    background: #1b56fd;
+    opacity: 0.85;
+  }
+
+  .cta__glow span:nth-child(2) {
+    inset: 4% 26% 30% 26%;
+    background: #a5d8ff;
+    opacity: 0.7;
+  }
+
+  .cta__glow span:nth-child(3) {
+    inset: 10% 2% 10% 40%;
+    background: #24bcfd;
+    opacity: 0.8;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cta__glow span:nth-child(1) {
+      animation: cta-drift 9s ease-in-out infinite alternate;
+    }
+
+    .cta__glow span:nth-child(2) {
+      animation: cta-breathe 6s ease-in-out infinite alternate;
+    }
+
+    .cta__glow span:nth-child(3) {
+      animation: cta-drift 11s ease-in-out -4s infinite alternate-reverse;
+    }
+  }
+
+  @keyframes cta-drift {
+    to {
+      translate: 12% -8%;
+    }
+  }
+
+  @keyframes cta-breathe {
+    to {
+      scale: 1.15 1.25;
+      opacity: 0.55;
+    }
+  }
+</style>
+
+<script>
+  import { initDotField } from "../../scripts/dot-field";
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-cta-dots]");
+  const card = canvas?.closest<HTMLElement>("[data-cta-card]");
+  if (canvas && card) initDotField(canvas, card);
+</script>

@@ -10,6 +10,7 @@ import { Image } from "astro:assets";
 import { footerData } from "../../data/footer";
 import { site } from "../../config/site";
 import logoLight from "../../assets/logotipo-novasore-claro.png";
+import Icon from "../ui/Icon.astro";
 
 const year = new Date().getFullYear();
 
@@ -97,6 +98,10 @@ const newTab = { target: "_blank", rel: "noopener noreferrer" };
           </a>
           {footerData.contact.lines.map((line) => <span>{line}</span>)}
         </address>
+        <a class="footer__top" href="#" data-scroll-top>
+          <Icon name="arrow_upward" class="footer__top-icon" />
+          Subir<span class="sr-only"> al inicio de la página</span>
+        </a>
       </div>
     </div>
 
@@ -110,10 +115,13 @@ const newTab = { target: "_blank", rel: "noopener noreferrer" };
 <style>
   .footer {
     position: relative;
+    z-index: 1;
     padding: clamp(56px, 9vh, 80px) 0 clamp(28px, 5vh, 40px);
-    /* Un poco más claro que el negro; la línea de borde a borde lo separa de
-       la sección de arriba (el resplandor de la FAQ termina en ella) */
-    background: #0b0d10;
+    /* Vidrio (glassmorphism): deja ver, difuminado, el círculo degradado del
+       CTA que baja detrás; la línea de borde a borde lo separa de arriba */
+    background: rgb(11 13 16 / 0.55);
+    -webkit-backdrop-filter: blur(40px) saturate(140%);
+    backdrop-filter: blur(40px) saturate(140%);
     border-top: 1px solid rgb(255 255 255 / 0.08);
     color: #9ca3af;
   }
@@ -213,6 +221,47 @@ const newTab = { target: "_blank", rel: "noopener noreferrer" };
   }
 
   /* ---------- Fila inferior ---------- */
+  /* Botón "Subir": píldora de vidrio con flecha hacia arriba */
+  .footer__top {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 22px;
+    padding: 0 18px 0 14px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+    color: var(--color-text);
+    font-size: var(--text-small);
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      background-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .footer__top:hover {
+    background: rgb(27 86 253 / 0.18);
+    box-shadow: inset 0 0 0 1px rgb(27 86 253 / 0.6);
+  }
+
+  .footer__top:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  :global(.footer__top-icon) {
+    width: 18px;
+    height: 18px;
+    color: #24bcfd;
+    transition: translate 0.25s ease;
+  }
+
+  .footer__top:hover :global(.footer__top-icon) {
+    translate: 0 -2px;
+  }
+
   .footer__bottom {
     display: flex;
     flex-wrap: wrap;
@@ -247,3 +296,14 @@ const newTab = { target: "_blank", rel: "noopener noreferrer" };
     }
   }
 </style>
+
+<script>
+  // "Subir": vuelve al inicio con desplazamiento suave (directo con
+  // movimiento reducido) y deja el foco en el logo del header
+  document.querySelector<HTMLAnchorElement>("[data-scroll-top]")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    document.querySelector<HTMLElement>(".header .logo")?.focus({ preventScroll: true });
+  });
+</script>

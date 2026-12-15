@@ -15,6 +15,7 @@ import Projects from "../components/sections/Projects.astro";
 import DiscountBanner from "../components/sections/DiscountBanner.astro";
 import FAQ from "../components/sections/FAQ.astro";
 import Testimonials from "../components/sections/Testimonials.astro";
+import CtaFinal from "../components/sections/CtaFinal.astro";
 import { faqs } from "../data/faqs";
 import { site } from "../config/site";
 
@@ -54,6 +55,7 @@ const faqSchema = JSON.stringify({
   <WhyUs />
   <Testimonials />
   <FAQ />
+  <CtaFinal />
 
   <!-- FAQ Schema para AEO (Answer Engine Optimization) -->
   <script type="application/ld+json" set:html={faqSchema} />
