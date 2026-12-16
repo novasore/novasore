@@ -8,9 +8,11 @@
  * - la pantalla se comporta como gelatina: el fluido arrastra a los
  *   puntos y un resorte los devuelve a su sitio con un pequeño rebote;
  * - clic: un anillo pequeño de puntos que se abre y se apaga.
+ * En pantallas táctiles, tocar abre el mismo anillo y deslizar el dedo
+ * (también al hacer scroll) deja la estela, sin bloquear el desplazamiento.
  * Es una simulación de fluidos estable (advección, presión y vorticidad)
- * con una celda por punto. Solo se calcula mientras queda movimiento. En
- * pantallas táctiles o con movimiento reducido quedan los puntos tenues.
+ * con una celda por punto. Solo se calcula mientras queda movimiento. Con
+ * movimiento reducido quedan los puntos tenues.
  */
 
 export function initDotField(canvas: HTMLCanvasElement, hero: HTMLElement) {
@@ -35,9 +37,7 @@ export function initDotField(canvas: HTMLCanvasElement, hero: HTMLElement) {
     const RING_MS = 450; // duración del anillo del clic
     const RING_R = 70; // radio final del anillo (px)
 
-    const interactive =
-      matchMedia("(hover: hover) and (pointer: fine)").matches &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const interactive = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let w = 0;
     let h = 0;
@@ -349,13 +349,12 @@ export function initDotField(canvas: HTMLCanvasElement, hero: HTMLElement) {
     new ResizeObserver(resize).observe(canvas);
 
     if (interactive) {
-      const local = (e: PointerEvent) => {
+      const local = (cx: number, cy: number) => {
         const rect = canvas.getBoundingClientRect();
-        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        return { x: cx - rect.left, y: cy - rect.top };
       };
 
-      hero.addEventListener("pointermove", (e) => {
-        const { x, y } = local(e);
+      const follow = (x: number, y: number) => {
         targetX = x;
         targetY = y;
         if (Number.isNaN(lastX)) {
@@ -363,16 +362,15 @@ export function initDotField(canvas: HTMLCanvasElement, hero: HTMLElement) {
           lastY = y;
         }
         kick();
-      });
+      };
 
-      hero.addEventListener("pointerleave", () => {
+      const release = () => {
         lastX = lastY = NaN;
         targetX = targetY = NaN;
-      });
+      };
 
-      // Clic: anillo pequeño de puntos alrededor del punto
-      hero.addEventListener("pointerdown", (e) => {
-        const { x, y } = local(e);
+      // Clic o toque: anillo pequeño de puntos alrededor del punto
+      const burst = (x: number, y: number) => {
         // Luz en el punto y un empujón hacia afuera: los puntos se abren
         // en onda y vuelven con el rebote de la gelatina
         splat(x, y, 0, 0, 50, 1.35);
@@ -394,7 +392,51 @@ export function initDotField(canvas: HTMLCanvasElement, hero: HTMLElement) {
         rings.push({ x, y, t: performance.now() });
         if (rings.length > 6) rings.shift();
         kick();
+      };
+
+      // Mouse y lápiz
+      hero.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
+        const { x, y } = local(e.clientX, e.clientY);
+        follow(x, y);
       });
+      hero.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "touch") release();
+      });
+      hero.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "touch") return;
+        const { x, y } = local(e.clientX, e.clientY);
+        burst(x, y);
+      });
+
+      // Dedo: eventos táctiles pasivos, que siguen llegando durante el
+      // scroll (los de puntero se cancelan en cuanto la página se desplaza)
+      hero.addEventListener(
+        "touchstart",
+        (e) => {
+          const t = e.touches[0];
+          if (!t) return;
+          const { x, y } = local(t.clientX, t.clientY);
+          release();
+          burst(x, y);
+          follow(x, y);
+        },
+        { passive: true },
+      );
+      hero.addEventListener(
+        "touchmove",
+        (e) => {
+          const t = e.touches[0];
+          if (!t) return;
+          const { x, y } = local(t.clientX, t.clientY);
+          follow(x, y);
+        },
+        { passive: true },
+      );
+      hero.addEventListener("touchend", (e) => {
+        if (e.touches.length === 0) release();
+      });
+      hero.addEventListener("touchcancel", release);
     }
   }
 }
