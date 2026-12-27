@@ -2,6 +2,7 @@ import type { ImageMetadata } from 'astro';
 import photoChristian from '../assets/testimonios/christian-davila.png';
 import photoDavid from '../assets/testimonios/david-mayorga.png';
 import photoRoberto from '../assets/testimonios/roberto-silva.png';
+import photoLinMan from '../assets/testimonios/Lin-Man.webp';
 
 export interface Testimonial {
   quote: string;
@@ -24,14 +25,14 @@ export const testimonials: readonly Testimonial[] = [
     quote:
       'Buscaba quien me ayude con la página web de mi preuniversitario y el equipo de Novasore me ayudó. Estoy muy feliz con mi sitio web.',
     name: 'Christian Dávila',
-    role: '', // TODO: cargo y empresa
+    role: 'Director, Pitágoras Preuniversitario',
     photo: photoChristian,
   },
   {
     quote:
       'Gracias al sistema de chatbots que Novasore instaló, mi negocio ahora atiende clientes las 24 horas sin que yo tenga que estar presente.',
     name: 'David Mayorga',
-    role: '', // TODO: cargo y empresa
+    role: 'Director, Emnens Preuniversitario',
     photo: photoDavid,
   },
   {
@@ -40,6 +41,13 @@ export const testimonials: readonly Testimonial[] = [
     name: 'Roberto Silva',
     role: '', // TODO: cargo y empresa
     photo: photoRoberto,
+  },
+  {
+    quote:
+      '¡Excelente servicio! Jefferson es muy atento y eficiente; el proceso fue fluido y fácil de entender, y responden rápido a cualquier requerimiento.',
+    name: 'Lin Man Xum',
+    role: 'Gerente General, ELMTZ GROUP',
+    photo: photoLinMan,
   },
 ];
 

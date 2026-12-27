@@ -1,7 +1,11 @@
 ---
 /**
- * Testimonios (3 tarjetas oscuras .card-dark: comillas, cita, foto o
- * iniciales, nombre y cargo/empresa) y franja de métricas. Datos y TODO
+ * Testimonios en carrusel continuo (tarjetas oscuras .card-dark: comillas,
+ * cita, foto o iniciales, nombre y cargo/empresa) y franja de métricas.
+ * El carrusel avanza solo y despacio; mantener presionado (clic o toque)
+ * lo frena con suavidad y al soltar sigue. Las tarjetas van dos veces para
+ * que el bucle no tenga corte (la copia queda oculta a lectores de
+ * pantalla). Con movimiento reducido: fila con desplazamiento manual. Datos y TODO
  * pendientes en src/data/testimonials.ts.
  * Las métricas sin valor no se muestran; sin ninguna, no hay franja.
  */
@@ -9,6 +13,13 @@ import { Image } from "astro:assets";
 import { testimonials, metrics } from "../../data/testimonials";
 
 const visibleMetrics = metrics.filter((metric) => metric.value);
+
+/** Dos vueltas de tarjetas: la segunda es la copia para el bucle. */
+const loop = [...testimonials, ...testimonials].map((item, index) => ({
+  item,
+  index,
+  copy: index >= testimonials.length,
+}));
 
 /** Iniciales para el avatar sin foto: "Christian Dávila" → "CD". */
 const initials = (name: string) =>
@@ -36,66 +47,68 @@ const initials = (name: string) =>
     <p class="testimonials__subtitle reveal reveal--text" style="--reveal-delay:.2s">
       Algunas palabras de personas con las que hemos trabajado.
     </p>
+  </div>
 
-    <ul class="testimonials__grid" role="list">
-      {
-        testimonials.map((item, index) => (
-          <li
-            class="testimonial-card reveal"
-            style={`--reveal-delay:${(0.12 + index * 0.06).toFixed(2)}s`}
-          >
-            <figure class="testimonial-card__figure card-dark card-mesh">
-              <!-- Comillas de apertura con el degradado de la marca -->
-              <svg
-                class="testimonial-card__mark card-dark__glow"
-                viewBox="0 0 40 32"
-                width="40"
-                height="32"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <defs>
-                  <linearGradient id={`quote-grad-${index}`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="var(--color-primary)" />
-                    <stop offset="1" stop-color="#24bcfd" />
-                  </linearGradient>
-                </defs>
-                <path
-                  fill={`url(#quote-grad-${index})`}
-                  d="M0 32V19.2C0 8.6 5.3 2.2 15.8 0l1.9 4.6C12 6.4 9.2 9.8 8.8 14.8H16V32H0Zm22.4 0V19.2C22.4 8.6 27.7 2.2 38.2 0l1.8 4.6c-5.7 1.8-8.5 5.2-8.9 10.2h7.2V32H22.4Z"
-                />
-              </svg>
-              <blockquote class="testimonial-card__quote">
-                <p>{item.quote}</p>
-              </blockquote>
-              <figcaption class="testimonial-card__author">
-                {item.photo ? (
-                  <Image
-                    src={item.photo}
-                    alt=""
-                    width={48}
-                    height={48}
-                    densities={[1, 2]}
-                    loading="lazy"
-                    class="testimonial-card__photo"
+  <div class="testimonials__carousel reveal" style="--reveal-delay:.28s" data-carousel>
+      <ul class="testimonials__track" role="list" data-carousel-track>
+        {
+          loop.map(({ item, index, copy }) => (
+            <li class="testimonial-card" aria-hidden={copy ? "true" : undefined}>
+              <figure class="testimonial-card__figure card-dark card-mesh">
+                <!-- Comillas de apertura con el degradado de la marca -->
+                <svg
+                  class="testimonial-card__mark card-dark__glow"
+                  viewBox="0 0 40 32"
+                  width="40"
+                  height="32"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <defs>
+                    <linearGradient id={`quote-grad-${index}`} x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="var(--color-primary)" />
+                      <stop offset="1" stop-color="#24bcfd" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    fill={`url(#quote-grad-${index})`}
+                    d="M0 32V19.2C0 8.6 5.3 2.2 15.8 0l1.9 4.6C12 6.4 9.2 9.8 8.8 14.8H16V32H0Zm22.4 0V19.2C22.4 8.6 27.7 2.2 38.2 0l1.8 4.6c-5.7 1.8-8.5 5.2-8.9 10.2h7.2V32H22.4Z"
                   />
-                ) : (
-                  <span class="testimonial-card__photo testimonial-card__initials" aria-hidden="true">
-                    {initials(item.name)}
-                  </span>
-                )}
-                <span class="testimonial-card__meta">
-                  <span class="testimonial-card__name">{item.name}</span>
-                  {item.role && (
-                    <span class="testimonial-card__role">{item.role}</span>
+                </svg>
+                <blockquote class="testimonial-card__quote">
+                  <p>{item.quote}</p>
+                </blockquote>
+                <figcaption class="testimonial-card__author">
+                  {item.photo ? (
+                    <Image
+                      src={item.photo}
+                      alt=""
+                      width={48}
+                      height={48}
+                      densities={[1, 2]}
+                      loading="lazy"
+                      class="testimonial-card__photo"
+                    />
+                  ) : (
+                    <span class="testimonial-card__photo testimonial-card__initials" aria-hidden="true">
+                      {initials(item.name)}
+                    </span>
                   )}
-                </span>
-              </figcaption>
-            </figure>
-          </li>
-        ))
-      }
-    </ul>
+                  <span class="testimonial-card__meta">
+                    <span class="testimonial-card__name">{item.name}</span>
+                    {item.role && (
+                      <span class="testimonial-card__role">{item.role}</span>
+                    )}
+                  </span>
+                </figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+  </div>
+
+  <div class="container testimonials__inner">
 
     {
       visibleMetrics.length > 0 && (
@@ -144,18 +157,55 @@ const initials = (name: string) =>
     font-weight: 300;
   }
 
-  .testimonials__grid {
+  /* ---------- Carrusel ----------
+     De borde a borde de la pantalla, con los extremos desvanecidos. */
+  .testimonials__carousel {
+    overflow: hidden;
+    padding-block: 8px; /* deja ver el hover de .card-dark (sube 2px) */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .testimonials__carousel.is-held {
+    cursor: grabbing;
+  }
+
+  .testimonials__track {
+    --card-gap: clamp(16px, 2.4vw, 24px);
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(16px, 2.4vw, 24px);
+    display: flex;
+    gap: var(--card-gap);
+    width: max-content;
     text-align: left;
+    will-change: transform;
   }
 
   .testimonial-card {
     display: flex;
+    width: clamp(280px, 32vw, 420px);
+    flex: none;
+  }
+
+  /* Con movimiento reducido no se mueve solo: fila con desplazamiento
+     manual y solo la primera vuelta de tarjetas */
+  @media (prefers-reduced-motion: reduce) {
+    .testimonials__carousel {
+      overflow-x: auto;
+      cursor: auto;
+      -webkit-mask-image: none;
+      mask-image: none;
+      padding-inline: var(--gutter, 20px);
+    }
+
+    .testimonial-card[aria-hidden="true"] {
+      display: none;
+    }
   }
 
   .testimonial-card__figure {
@@ -260,11 +310,83 @@ const initials = (name: string) =>
     color: color-mix(in oklab, var(--color-text) 70%, transparent);
   }
 
-  @media (max-width: 900px) {
-    .testimonials__grid {
-      grid-template-columns: minmax(0, 1fr);
-      max-width: 560px;
-      margin-inline: auto;
-    }
+  .testimonial-card__photo {
+    pointer-events: none;
   }
 </style>
+
+<script>
+  /*
+   * Carrusel de testimonios: avanza solo (SPEED px/s) en bucle. Mientras se
+   * mantiene presionado (clic izquierdo o toque) la velocidad baja a 0 con
+   * suavidad; al soltar vuelve a la normal. También se detiene si una
+   * tarjeta tiene el foco del teclado. Solo se anima en pantalla.
+   */
+  const SPEED = 40; // px por segundo
+  const EASE = 0.08; // qué tan rápido frena y arranca (por cuadro)
+
+  const carousel = document.querySelector<HTMLElement>("[data-carousel]");
+  const track = carousel?.querySelector<HTMLElement>("[data-carousel-track]");
+
+  if (carousel && track && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let offset = 0;
+    let speed = SPEED;
+    let target = SPEED;
+    let half = 0; // ancho de una vuelta de tarjetas (con su separación)
+    let last = 0;
+    let raf = 0;
+    let visible = false;
+
+    const measure = () => {
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      half = (track.scrollWidth + gap) / 2;
+    };
+
+    const tick = (now: number) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      speed += (target - speed) * (1 - Math.pow(1 - EASE, dt * 60));
+      offset += speed * dt;
+      if (half > 0 && offset >= half) offset -= half;
+      track.style.transform = `translate3d(${-offset}px, 0, 0)`;
+      raf = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (raf || !visible) return;
+      last = 0;
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    const hold = () => {
+      target = 0;
+      carousel.classList.add("is-held");
+    };
+    const release = () => {
+      if (carousel.contains(document.activeElement)) return;
+      target = SPEED;
+      carousel.classList.remove("is-held");
+    };
+
+    carousel.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      hold();
+    });
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    carousel.addEventListener("focusin", hold);
+    carousel.addEventListener("focusout", () => setTimeout(release));
+
+    measure();
+    new ResizeObserver(measure).observe(track);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+      else stop();
+    }).observe(carousel);
+  }
+</script>

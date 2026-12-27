@@ -13,9 +13,7 @@ import { quoteUrl } from "../../config/site";
 
 <section class="cta" id="cotizar" aria-labelledby="cta-title">
   <div class="container cta__inner">
-    <div class="cta__glow" aria-hidden="true">
-      <span></span><span></span><span></span>
-    </div>
+    <div class="cta__glow" aria-hidden="true"></div>
     <div class="cta__card" data-cta-card>
       <canvas class="cta__dots" aria-hidden="true" data-cta-dots></canvas>
 
@@ -93,65 +91,41 @@ import { quoteUrl } from "../../config/site";
   }
 
   /* Círculo degradado: centrado en el borde inferior de la tarjeta; la
-     mitad de abajo cae detrás del footer */
+     mitad de abajo cae detrás del footer. Claro en el centro y azul hacia
+     los filos; se enciende y se apaga lentamente. */
   .cta__glow {
     position: absolute;
     left: 50%;
     bottom: calc(-1 * var(--section-padding-y-loose));
-    width: min(760px, 92vw);
+    width: min(1000px, 120vw);
     aspect-ratio: 1.25;
     translate: -50% 50%;
-    filter: blur(70px);
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      #f0faff 0%,
+      #a5d8ff 22%,
+      #24bcfd 45%,
+      #1b56fd 70%,
+      rgb(27 86 253 / 0) 100%
+    );
+    filter: blur(80px);
+    opacity: 0.9;
     pointer-events: none;
   }
 
-  .cta__glow span {
-    position: absolute;
-    border-radius: 50%;
-  }
-
-  .cta__glow span:nth-child(1) {
-    inset: 10% 40% 10% 2%;
-    background: #1b56fd;
-    opacity: 0.85;
-  }
-
-  .cta__glow span:nth-child(2) {
-    inset: 4% 26% 30% 26%;
-    background: #a5d8ff;
-    opacity: 0.7;
-  }
-
-  .cta__glow span:nth-child(3) {
-    inset: 10% 2% 10% 40%;
-    background: #24bcfd;
-    opacity: 0.8;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
-    .cta__glow span:nth-child(1) {
-      animation: cta-drift 9s ease-in-out infinite alternate;
-    }
-
-    .cta__glow span:nth-child(2) {
-      animation: cta-breathe 6s ease-in-out infinite alternate;
-    }
-
-    .cta__glow span:nth-child(3) {
-      animation: cta-drift 11s ease-in-out -4s infinite alternate-reverse;
+    .cta__glow {
+      animation: cta-pulse 7s ease-in-out infinite alternate;
     }
   }
 
-  @keyframes cta-drift {
-    to {
-      translate: 12% -8%;
+  @keyframes cta-pulse {
+    from {
+      opacity: 0.6;
     }
-  }
-
-  @keyframes cta-breathe {
     to {
-      scale: 1.15 1.25;
-      opacity: 0.55;
+      opacity: 0.95;
     }
   }
 </style>
